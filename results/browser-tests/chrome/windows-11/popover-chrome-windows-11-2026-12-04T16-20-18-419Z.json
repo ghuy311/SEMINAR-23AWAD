@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "testType": "manual-native-popover-compatibility",
+  "timestamp": "2026-12-04T16:20:18.419Z",
+  "browserVersion": "Chrome",
+  "operatingSystemAndDevice": "Windows 11",
+  "tester": "Trí",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "featureDetection": {
+    "property": "HTMLElement.prototype.popover",
+    "supported": true
+  },
+  "behavior": {
+    "totalCases": 10,
+    "passedCases": 10,
+    "allCasesPassed": true,
+    "cases": {
+      "F01": "pass",
+      "F02": "pass",
+      "F03": "pass",
+      "F04": "pass",
+      "F05": "pass",
+      "F06": "pass",
+      "F07": "pass",
+      "F08": "pass",
+      "F09": "pass",
+      "F10": "pass"
+    }
+  },
+  "notes": null
+}

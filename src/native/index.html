@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Native Popover — Experiment B</title><link rel="stylesheet" href="styles.css"></head>
+<body><main class="page">
+<p class="eyebrow">Experiment B · Native implementation</p><h1>Native HTML Popover</h1>
+<p>This implementation uses declarative HTML only. The browser owns open/close state, Escape handling, and light dismissal.</p>
+<section class="card"><h2>Popover demonstration</h2>
+<button class="trigger" type="button" popovertarget="experiment-popover" popovertargetaction="toggle">Toggle details</button>
+<div id="experiment-popover" class="popover-panel" popover="auto" role="region" aria-labelledby="popover-title">
+<h3 id="popover-title">Popover content</h3>
+<p>Clicking inside should keep this panel open. It should close when the trigger is activated again, Escape is pressed, or the user clicks outside.</p>
+<p class="inside">Inside-click target: click this text; the popover should stay open.</p></div></section>
+<section class="card"><h2>Implementation boundary</h2><ul><li>No JavaScript opens, closes, or toggles the popover.</li><li>No trigger/document event listeners.</li><li>Uses <code>popover="auto"</code> for light dismissal.</li><li>Non-modal popover, not a modal dialog.</li></ul></section>
+</main></body></html>
