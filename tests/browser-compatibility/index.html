@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Popover API — Browser Compatibility Test</title><link rel="stylesheet" href="styles.css"><script src="compatibility.js" defer></script></head>
+<body><main class="page"><p class="eyebrow">Experiment B · Compatibility test</p><h1>Native Popover API test</h1>
+<p>This page separates API feature detection from observed behavior. Execute F01–F10 in each target browser/device and export one JSON record per configuration.</p>
+<section class="card"><h2>Environment</h2><dl><div><dt>User agent</dt><dd id="user-agent">Detecting…</dd></div><div><dt>Popover property</dt><dd id="feature-status">Detecting…</dd></div><div><dt>Timestamp</dt><dd id="test-timestamp">—</dd></div></dl>
+<label>Browser name and exact version<input id="browser-version" placeholder="e.g. Safari 18.3"></label>
+<label>OS and device<input id="platform" placeholder="e.g. iOS 18.3, iPhone"></label><label>Tester<input id="tester" placeholder="e.g. Tri"></label></section>
+<section class="card"><h2>Test target</h2><button class="trigger" type="button" popovertarget="test-popover" popovertargetaction="toggle">Toggle test popover</button>
+<div id="test-popover" class="popover-panel" popover="auto" role="region" aria-labelledby="test-popover-title"><h3 id="test-popover-title">Compatibility panel</h3><p>Clicking inside should not dismiss the panel.</p><button type="button">Focusable control inside panel</button></div>
+<button id="outside-target" class="secondary" type="button">Outside-click target</button></section>
+<section class="card"><h2>Manual behavior results</h2><p class="warning">Do not mark a test passed based only on API detection. Execute the action and observe the result. Unchecked means not passed or not run.</p>
+<form id="results-form"><fieldset><legend>F01–F10</legend>
+<label class="check"><input type="checkbox" name="F01"> F01 — Initial state: hidden on page load.</label>
+<label class="check"><input type="checkbox" name="F02"> F02 — Activating trigger opens popover.</label>
+<label class="check"><input type="checkbox" name="F03"> F03 — Activating trigger again closes it.</label>
+<label class="check"><input type="checkbox" name="F04"> F04 — Escape while open closes it.</label>
+<label class="check"><input type="checkbox" name="F05"> F05 — Clicking outside closes it (light dismiss).</label>
+<label class="check"><input type="checkbox" name="F06"> F06 — Tab to trigger; Enter and Space activate it.</label>
+<label class="check"><input type="checkbox" name="F07"> F07 — Focus on open matches agreed spec; record details.</label>
+<label class="check"><input type="checkbox" name="F08"> F08 — After Escape, focus returns to trigger.</label>
+<label class="check"><input type="checkbox" name="F09"> F09 — Ten open/close cycles work consistently.</label>
+<label class="check"><input type="checkbox" name="F10"> F10 — Clicking inside panel does not dismiss it.</label>
+</fieldset><label>Notes / observed deviations<textarea id="notes" rows="5" placeholder="Exact steps, actual result, reproduction notes"></textarea></label>
+<button class="trigger" type="button" id="export-json">Export JSON result</button><button class="secondary" type="reset">Reset checks</button></form><p id="export-status" aria-live="polite"></p></section>
+<section class="card"><h2>Interpretation rules</h2><ul><li>Feature detected means the popover property exists on HTMLElement.prototype.</li><li>Behavior pass means all required F01–F10 were exercised and passed.</li><li>Do not treat unchecked/not-run cases as passes.</li><li>Record exact browser version and OS/device; user-agent alone may be insufficient.</li><li>This is a manual harness, not an automated cross-browser runner.</li></ul></section>
+</main></body></html>

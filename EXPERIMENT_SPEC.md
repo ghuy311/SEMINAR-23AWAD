@@ -216,14 +216,14 @@ Do not give one version extra functionality. If exact behavioral equivalence is 
 
 Complete these after creating the repository:
 
-| Item                    | Path                            |
-| ----------------------- | ------------------------------- |
-| Baseline A source       | `[E.G. src/baseline/]`          |
-| Native B source         | `[E.G. src/native/]`            |
-| Shared CSS/assets       | `[PATH]`                        |
-| Measurement scripts     | `[E.G. scripts/]`               |
-| Raw measurement results | `[E.G. results/measurements/]`  |
-| Browser test evidence   | `[E.G. results/browser-tests/]` |
+| Item                    | Path                           |
+| ----------------------- | ------------------------------ |
+| Baseline A source       | `[E.G. src/baseline/]`         |
+| Native B source         | `src/native/`                  |
+| Shared CSS/assets       | `[PATH]`                       |
+| Measurement scripts     | `[E.G. scripts/]`              |
+| Raw measurement results | `[E.G. results/measurements/]` |
+| Browser test evidence   | `results/browser-tests/`       |
 
 ### 2.6 Test environment record
 
@@ -247,61 +247,77 @@ Record the environment for each measurement session. If environments differ betw
 
 ### 3.1 Baseline A — JavaScript-controlled popover
 
-Use ordinary HTML for the trigger and panel. JavaScript implements the interaction behavior defined in Section 4.
+Baseline A uses ordinary HTML for the trigger and popover panel. JavaScript is responsible for implementing the interaction behavior defined in Section 4.
 
-Minimum responsibilities:
+The implementation must provide:
 
-- Open the panel when the trigger is activated.
-- Implement the agreed trigger-toggle behavior.
-- Close on Escape.
-- Close on outside click.
-- Implement the agreed keyboard and focus behavior.
-- Keep relevant state and accessibility attributes synchronized.
+- Opening and closing when the trigger is activated.
+- Toggle behavior when the trigger is activated again.
+- Dismissal when Escape is pressed.
+- Dismissal when the user clicks outside both the trigger and the panel.
+- The agreed keyboard and focus behavior.
+- Synchronization between the panel visibility and the trigger's `aria-expanded` attribute.
 
-**Markup and implementation notes:**  
-`[DESCRIBE THE ACTUAL DOM STRUCTURE AND THE REASON FOR IMPORTANT DESIGN CHOICES.]`
+**Implementation status:** The baseline implementation and its final source paths must be verified before the comparison is considered complete.
 
-**JavaScript files and functions:**  
-`[LIST FILES / FUNCTIONS AND THEIR PURPOSES.]`
+**Markup and implementation notes:**
+
+The baseline uses a semantic HTML button as the trigger and an ordinary HTML container as the panel. The panel's `hidden` property is the source of truth for its visibility state. JavaScript updates the visibility and accessibility state when the user interacts with the trigger, presses Escape, or clicks outside the component.
+
+**JavaScript files and functions:**
+
+- Source directory: `src/baseline/` — to be verified against the committed repository.
+- Main implementation file: `[TO BE COMPLETED]`
+- Functions and event handlers: `[TO BE COMPLETED AFTER SOURCE REVIEW]`
+
+The implementation must be reviewed against the behavior contract in Section 4 before final LOC and byte measurements.
 
 ### 3.2 Native B — HTML Popover API
 
-Use declarative Popover API markup as the primary mechanism:
+Native B uses the declarative HTML Popover API as its primary interaction mechanism.
 
-- `popover="auto"` on the popover element.
-- `popovertarget` on the associated trigger.
-- CSS for presentation.
-- Only the JavaScript that is demonstrably required by the agreed behavior contract.
+The agreed implementation approach is:
 
-**Markup example — adapt to the actual implementation:**
+- Use `popover="auto"` on the popover element.
+- Use `popovertarget` on the associated trigger.
+- Use CSS for visual presentation.
+- Avoid imperative JavaScript methods such as `showPopover()`, `hidePopover()`, and `togglePopover()` for the core open/close interaction.
+- Include JavaScript only if a requirement in the agreed behavior contract cannot be satisfied declaratively.
 
-```html
-<button type="button" popovertarget="example-popover">Open information</button>
+**Implementation directory:** `src/native/`
 
-<div
-  id="example-popover"
-  popover="auto"
-  role="region"
-  aria-labelledby="example-popover-heading"
->
-  <h2 id="example-popover-heading">Information</h2>
-  <p>Popover content.</p>
-</div>
-```
+**Test page:** `tests/browser-compatibility/`
 
-**Implementation notes:**  
-`[DESCRIBE THE ACTUAL HTML/CSS STRUCTURE AND ANY REMAINING JAVASCRIPT. EXPLAIN WHY EACH REMAINING JS PART IS NECESSARY.]`
+**Markup and implementation notes:**
+
+The native implementation uses a semantic button associated with the popover element through `popovertarget`. The browser manages the primary open/close interaction through the Popover API.
+
+The selected `popover="auto"` mode is intended to provide automatic dismissal behavior, including light dismissal and Escape handling. These behaviors must still be validated through the functional tests in Section 4.
+
+The Native implementation must not include unnecessary JavaScript merely to reproduce internal state management already provided by the browser.
+
+**JavaScript files and functions:**
+
+- Native implementation directory: `src/native/`
+- JavaScript required for the core declarative open/close interaction: None planned.
+- Any additional JavaScript: `[TO BE VERIFIED BY SOURCE REVIEW]`
+
+If JavaScript is present, document its purpose and include implementation-specific code in the measurement rules where applicable.
 
 ### 3.3 JavaScript inventory
 
-List all JavaScript files that may be relevant. Mark whether each is included in the measurements.
+The following inventory defines the files that must be reviewed before final measurement.
 
-| Version  | File     | Purpose     | Include in LOC? | Include in bytes? | Reason for exclusion, if any |
-| -------- | -------- | ----------- | --------------- | ----------------- | ---------------------------- |
-| Baseline | `[PATH]` | `[PURPOSE]` | `[YES/NO]`      | `[YES/NO]`        | `[REASON]`                   |
-| Native   | `[PATH]` | `[PURPOSE]` | `[YES/NO]`      | `[YES/NO]`        | `[REASON]`                   |
+| Version  | File                           | Purpose                                        | Include in LOC?             | Include in bytes?           | Reason for exclusion               |
+| -------- | ------------------------------ | ---------------------------------------------- | --------------------------- | --------------------------- | ---------------------------------- |
+| Baseline | `src/baseline/[FILE]`          | JavaScript-controlled popover behavior         | Yes, if implementation code | Yes, if implementation code | N/A                                |
+| Native   | `src/native/[FILE]`            | Any JavaScript required by Native B            | Yes, if implementation code | Yes, if implementation code | N/A                                |
+| Both     | `tests/browser-compatibility/` | Browser compatibility test interface and logic | No                          | No                          | Test code, not implementation code |
+| Both     | `scripts/`                     | Measurement scripts, if present                | No                          | No                          | Measurement tooling                |
 
-Do not count test automation, measurement scripts, build configuration, or unrelated application code as popover implementation code. Apply the same principles to both versions.
+The exact JavaScript filenames must be confirmed from the final repository before collecting LOC and byte measurements.
+
+Do not count browser test code, measurement scripts, build configuration, or unrelated application code as popover implementation code. Apply the same inclusion and exclusion rules to both versions.
 
 ---
 
@@ -401,66 +417,93 @@ Never count `BLOCKED`, `NOT RUN`, or `N/A` as a pass.
 
 ### 5.1 Reference support information and proposed test matrix
 
-The following version information is a **research reference**, not a test result and not a guarantee that every required behavior passes. Verify the exact feature-level compatibility source when freezing the test matrix.
+The following browser versions are reference information for selecting test configurations. They are not substitutes for actual testing.
 
-| Browser                             | Reference support threshold for Popover API | Qualification                                                                                                                              |
-| ----------------------------------- | ------------------------------------------: | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Google Chrome                       |                                        114+ | Verify the exact feature and version in the compatibility data used by the team.                                                           |
-| Microsoft Edge                      |                                        114+ | Chromium-based support; record and test the actual Edge version.                                                                           |
-| Mozilla Firefox                     |                                        125+ | Use the MDN Browser Compatibility Data entry for the specific `popover` feature; do not assume every related feature shares one threshold. |
-| Safari macOS                        |                                         17+ | Record exact macOS and Safari versions.                                                                                                    |
-| Safari iOS                          |                                         17+ | Early iOS support has a light-dismiss limitation: outside taps did not dismiss popovers as expected.                                       |
-| Safari iOS — light-dismiss behavior |                                       18.3+ | The outside-tap/light-dismiss issue is documented as fixed in iOS 18.3; verify with the team's own test.                                   |
+| Browser                             | Reference support threshold for Popover API | Qualification                                                    |
+| ----------------------------------- | ------------------------------------------: | ---------------------------------------------------------------- |
+| Google Chrome                       |                                        114+ | Verify the specific API feature and required behavior.           |
+| Microsoft Edge                      |                                        114+ | Chromium-based support; record and test the actual Edge version. |
+| Mozilla Firefox                     |                                        125+ | Verify the specific `popover` feature and required behavior.     |
+| Safari macOS                        |                                         17+ | Record exact Safari and macOS versions.                          |
+| Safari iOS                          |                                         17+ | Early iOS support has a light-dismiss limitation.                |
+| Safari iOS — light-dismiss behavior |                                       18.3+ | Verify the outside-tap behavior through actual testing.          |
 
-These thresholds help select test configurations. They do not replace the actual test matrix below. Record API availability, light-dismiss behavior, Escape behavior, and complete functional results separately.
+These reference thresholds must not be interpreted as proof that all functional tests pass.
 
-The following is the proposed team test matrix. Freeze exact versions and operating systems before testing.
+The experiment records API availability and functional behavior separately.
 
-| ID  | Browser         | Platform / OS  | Exact browser version | Exact OS version | Version evidence / date |
-| --- | --------------- | -------------- | --------------------- | ---------------- | ----------------------- |
-| B01 | Google Chrome   | `[DESKTOP OS]` | `[VERSION]`           | `[VERSION]`      | `[SOURCE + DATE]`       |
-| B02 | Microsoft Edge  | `[DESKTOP OS]` | `[VERSION]`           | `[VERSION]`      | `[SOURCE + DATE]`       |
-| B03 | Mozilla Firefox | `[DESKTOP OS]` | `[VERSION]`           | `[VERSION]`      | `[SOURCE + DATE]`       |
-| B04 | Safari          | macOS          | `[VERSION]`           | `[VERSION]`      | `[SOURCE + DATE]`       |
-| B05 | Safari          | iOS            | `[VERSION]`           | `[VERSION]`      | `[SOURCE + DATE]`       |
+### 5.1.1 Team test matrix
 
-Add or remove configurations only before the matrix is frozen. If a configuration cannot be tested, document why; do not silently replace it after seeing results.
+The following configurations are included in the current testing plan.
+
+| ID  | Browser         | Platform / OS | Exact browser version | Exact OS version                        | Testing status                         |
+| --- | --------------- | ------------- | --------------------- | --------------------------------------- | -------------------------------------- |
+| B01 | Google Chrome   | Windows 11    | 158.0.0.0             | Windows 11 — exact build to be recorded | Native: Tested                         |
+| B02 | Microsoft Edge  | Windows 11    | To be recorded        | Windows 11 — exact build to be recorded | Not run                                |
+| B03 | Mozilla Firefox | Windows 11    | To be recorded        | Windows 11 — exact build to be recorded | Not run                                |
+| B04 | Safari          | macOS         | To be recorded        | To be recorded                          | Not run / availability to be confirmed |
+| B05 | Safari          | iOS           | To be recorded        | To be recorded                          | Not run / availability to be confirmed |
+
+The team must record the exact browser version and operating system version when each test is performed.
+
+Do not infer the Firefox or Edge results from Chrome because browsers may differ in their implementation and behavior.
+
+If a configuration cannot be tested, record it as `BLOCKED` with a reason. Do not silently remove it from the matrix after observing results.
 
 ### 5.2 Results matrix
 
-Complete this table from actual testing.
+The following table records the currently available native implementation evidence.
 
-| ID  | API availability   | Baseline overall result | Native overall result | Failed test IDs | Evidence path |
-| --- | ------------------ | ----------------------- | --------------------- | --------------- | ------------- |
-| B01 | `[YES/NO/UNKNOWN]` | `[STATUS]`              | `[STATUS]`            | `[IDS OR NONE]` | `[PATH]`      |
-| B02 | `[YES/NO/UNKNOWN]` | `[STATUS]`              | `[STATUS]`            | `[IDS OR NONE]` | `[PATH]`      |
-| B03 | `[YES/NO/UNKNOWN]` | `[STATUS]`              | `[STATUS]`            | `[IDS OR NONE]` | `[PATH]`      |
-| B04 | `[YES/NO/UNKNOWN]` | `[STATUS]`              | `[STATUS]`            | `[IDS OR NONE]` | `[PATH]`      |
-| B05 | `[YES/NO/UNKNOWN]` | `[STATUS]`              | `[STATUS]`            | `[IDS OR NONE]` | `[PATH]`      |
+| ID                         | API availability | Baseline overall result | Native overall result | Failed test IDs | Evidence path                              |
+| -------------------------- | ---------------- | ----------------------- | --------------------- | --------------- | ------------------------------------------ |
+| B01 — Chrome / Windows 11  | Supported        | Not run / not recorded  | PASS — 10/10          | None            | `results/browser-tests/chrome/windows-11/` |
+| B02 — Edge / Windows 11    | Unknown          | Not run                 | Not run               | N/A             | To be collected                            |
+| B03 — Firefox / Windows 11 | Unknown          | Not run                 | Not run               | N/A             | To be collected                            |
+| B04 — Safari / macOS       | Unknown          | Not run                 | Not run               | N/A             | To be collected                            |
+| B05 — Safari / iOS         | Unknown          | Not run                 | Not run               | N/A             | To be collected                            |
+
+**B01 native test record:**
+
+- Browser: Google Chrome
+- Browser version: `158.0.0.0`
+- Operating system: Windows 11
+- Feature detection: Supported
+- Total functional test cases: 10
+- Passed test cases: 10
+- Failed test cases: 0
+- Overall result: PASS
+- Tester: Trí
+- Test timestamp: `2026-12-04T16:20:18.419Z`
+
+The raw JSON export must be retained without modification under:
+
+`results/browser-tests/chrome/windows-11/`
+
+The baseline result for this configuration has not yet been recorded in the available evidence. Therefore, the Chrome result above must not be presented as a completed comparison between Baseline A and Native B.
 
 ### 5.3 Report three separate compatibility concepts
 
-Do not collapse these into one claim:
+The experiment distinguishes:
 
-1. **API availability:** Whether the browser exposes/supports the Popover API features needed by the implementation.
-2. **Functional behavior:** Whether each required behavior test passes.
-3. **Overall configuration result:** Whether the implementation passes the complete agreed test suite in that browser configuration.
+1. **API availability:** Whether the browser exposes the Popover API features required by the implementation.
+2. **Functional behavior:** Whether each required functional test passes.
+3. **Overall configuration result:** Whether the implementation passes all required functional tests in a specific browser configuration.
 
-A browser may expose the API while one or more required behaviors still fail. Feature detection alone is not proof of complete functional support.
+A browser may expose the Popover API while still failing one or more required behaviors.
 
-A basic property-presence check is:
+The following feature-detection check may be used as an initial API-availability signal:
 
 ```js
 const supportsPopover = Object.hasOwn(HTMLElement.prototype, "popover");
 ```
 
-This check is an API-availability signal only. It does not test light-dismiss, Escape dismissal, trigger toggling, focus behavior, or the complete functional contract. The browser test suite remains authoritative for this experiment.
+This check does not prove that light dismissal, Escape dismissal, trigger toggling, focus behavior, or the complete functional contract works correctly.
+
+The functional test results remain necessary.
 
 ### 5.4 Coverage calculation
 
-Define the denominator as the number of configurations in the frozen matrix.
-
-For each implementation:
+The denominator is the number of configurations in the frozen browser matrix.
 
 \[
 Coverage(\%) =
@@ -469,11 +512,15 @@ Coverage(\%) =
 \times 100
 \]
 
-**Frozen matrix size:** `[N CONFIGURATIONS]`  
-**Treatment of BLOCKED configurations:** `[STATE THE REPORTING RULE; DO NOT COUNT AS PASSES]`  
-**Treatment of NOT RUN configurations:** `[STATE THE REPORTING RULE; DO NOT COUNT AS PASSES]`
+**Current proposed matrix size:** 5 configurations.
 
-Report the per-browser results as well as the percentage. State clearly that this is coverage of the selected test matrix, not a weighted estimate of global browser usage.
+**Treatment of BLOCKED configurations:** Report separately. Do not count as passing configurations.
+
+**Treatment of NOT RUN configurations:** Report separately. Do not count as passing configurations.
+
+The final report must include both the per-browser results and the selected-matrix coverage percentage.
+
+This percentage represents coverage of the team's selected test matrix only. It is not an estimate of global browser market-share coverage.
 
 ---
 
@@ -483,16 +530,16 @@ Report the per-browser results as well as the percentage. State clearly that thi
 
 **Definition:** Count logical, non-empty JavaScript source lines that implement the popover behavior.
 
-Proposed rules:
+The following rules apply to both implementations.
 
-**Include**
+**Include:**
 
 - Event handlers used by the popover.
 - State and logic for opening and closing.
 - Focus and keyboard logic required by the behavior contract.
 - Helper functions used specifically by the popover implementation.
 
-**Exclude**
+**Exclude:**
 
 - Blank lines.
 - Comment-only lines.
@@ -501,26 +548,28 @@ Proposed rules:
 - Measurement scripts.
 - Build tooling and configuration.
 - Unrelated application code.
-- Third-party library source, unless the team explicitly chooses to include it consistently for both implementations.
+- Third-party library source.
 
-For mixed-purpose files, isolate the popover-related code using a documented method. Do not count an entire file if only a portion implements the popover.
+For mixed-purpose files, count only the popover-related implementation code using a documented extraction method.
 
-**Counting method:** Count logical, non-empty JavaScript code lines in explicitly listed implementation source files. Exclude blank lines and comment-only lines. For mixed-purpose files, isolate only the implementation lines and document the exact extraction procedure. Use the same counting tool and rules for both versions.
+**Counting method:**
 
-**Command:** `[FILL IN AFTER THE MEASUREMENT SCRIPT EXISTS]`
+Count logical, non-empty JavaScript code lines in explicitly listed implementation source files. Exclude blank lines and comment-only lines. Use the same counting tool and rules for both versions.
 
-**Inline JavaScript rule:** Inline event-handler attributes are not allowed. If inline `<script>` code is unavoidable, extract and count only the component implementation code; document the extraction and apply the same rule to both versions.
+**Measurement command:** `[TO BE COMPLETED AFTER THE MEASUREMENT SCRIPT EXISTS]`
 
-**Shared code rule:** Shared HTML/CSS is excluded. A shared JavaScript helper may be excluded only if it is genuinely identical, not specific to either implementation, and transparently listed; otherwise count implementation-specific code consistently.
+**Inline JavaScript rule:** Inline event-handler attributes are not allowed. If inline `<script>` code is unavoidable, extract and count only the component implementation code. Apply the same rule to both versions.
 
-**Third-party code rule:** No third-party JavaScript library is permitted in either implementation. Any change requires a protocol amendment before measurement.
+**Shared code rule:** Shared HTML and CSS are excluded. Shared JavaScript may be excluded only if it is genuinely identical, not specific to either implementation, and transparently documented.
 
-LOC results:
+**Third-party code rule:** No third-party JavaScript library is permitted in either implementation unless the protocol is formally amended before final measurement.
 
-| Implementation | Included source files |                LOC |
-| -------------- | --------------------- | -----------------: |
-| Baseline A     | `[LIST PATHS]`        | `[MEASURED VALUE]` |
-| Native B       | `[LIST PATHS]`        | `[MEASURED VALUE]` |
+**LOC results:**
+
+| Implementation | Included source files |          LOC |
+| -------------- | --------------------- | -----------: |
+| Baseline A     | To be recorded        | Not measured |
+| Native B       | To be recorded        | Not measured |
 
 Calculate percentage reduction:
 
@@ -531,7 +580,7 @@ JS\ LOC\ Reduction(\%) =
 \times 100
 \]
 
-If baseline LOC is zero, the percentage is undefined; do not calculate it.
+If baseline LOC is zero, the percentage is undefined and must not be calculated.
 
 **Interpretation limitation:** LOC measures source-code volume. It is not, by itself, a measure of runtime performance, maintainability, complexity, quality, or engineering effort.
 
@@ -539,58 +588,89 @@ If baseline LOC is zero, the percentage is undefined; do not calculate it.
 
 Measure the same implementation source inputs for both versions.
 
-Recommended reporting:
+The required secondary metric is raw JavaScript source size in UTF-8 bytes.
 
-- **Raw source bytes:** size in bytes of included JavaScript source files encoded as UTF-8.
-- **Gzip bytes (optional):** gzip-compressed size of those same source inputs, using the same tool and settings.
+Gzip bytes are optional, provided both implementations use the same gzip tool, version, and settings.
 
-Do not compare raw bytes for one implementation with minified or compressed bytes for the other. If minification or bundling is measured, use the same pipeline, versions, and settings for both.
+Do not compare raw bytes for one implementation with compressed or minified bytes for the other.
 
-**Selected measures:** Raw UTF-8 source bytes are the required secondary metric. Gzip bytes are optional only if the same gzip tool/version/settings are used for both. Minified bytes are out of scope unless both versions use the same documented build pipeline.
+**Selected measures:**
 
-**Encoding:** `UTF-8`  
-**Tool and version:** `[FILL IN]`  
-**Compression / minification settings:** `[FILL IN OR N/A]`  
-**Exact command:** `[FILL IN]`
+- Raw UTF-8 source bytes: Required.
+- Gzip bytes: Optional.
+- Minified bytes: Out of scope unless both implementations use the same documented build pipeline.
 
-| Implementation | Raw bytes |       Gzip bytes |   Minified bytes |
-| -------------- | --------: | ---------------: | ---------------: |
-| Baseline A     | `[VALUE]` | `[VALUE OR N/A]` | `[VALUE OR N/A]` |
-| Native B       | `[VALUE]` | `[VALUE OR N/A]` | `[VALUE OR N/A]` |
+**Encoding:** UTF-8.
 
-Populate only metrics actually measured. Use `N/A` for unmeasured values, not zero.
+**Tool and version:** `[TO BE COMPLETED]`
+
+**Compression settings:** `[N/A IF GZIP IS NOT MEASURED]`
+
+**Exact command:** `[TO BE COMPLETED AFTER THE MEASUREMENT SCRIPT EXISTS]`
+
+| Implementation |    Raw bytes | Gzip bytes | Minified bytes |
+| -------------- | -----------: | ---------: | -------------: |
+| Baseline A     | Not measured |        N/A |            N/A |
+| Native B       | Not measured |        N/A |            N/A |
+
+Use `N/A` for metrics that are not measured. Do not use zero as a substitute for missing data.
 
 ### 6.3 Repeated runs and summary statistics
 
-The seminar measurement requirement calls for at least five runs where repeated runs are meaningful. Apply repeated runs to measurements that can vary, retain each raw output, and report the median and spread. Do not manufacture repeated observations for deterministic source counts.
+The experiment distinguishes static source-code measurements from variable measurements.
 
-Important distinction:
+**Static measurements:**
 
-- **LOC and source byte counts are static** for a fixed commit and counting procedure. Repeating the same static count five times does not create five independent observations. Record the commit and deterministic count; optionally rerun the script to verify reproducibility.
-- **Variable measurements** (if the team includes any, such as timing) should have at least five runs per implementation under identical conditions.
-- **Browser compatibility checks** are configuration-based functional tests. Record the actual result for each configuration and repeat inconsistent or failed tests where appropriate, preserving the original result and the reason for retesting.
+- LOC counts are static for a fixed repository commit and counting procedure.
+- Raw source byte counts are static for fixed source files and encoding.
+- Repeating identical static counts five times does not produce five independent observations.
 
-**Variable metric(s), if any:** `[LIST OR “NONE”]`  
-**Runs per implementation for each variable metric:** `[AT LEAST 5]`  
-**Central statistic:** `Median`  
-**Spread statistic:** `[MIN–MAX OR IQR; CHOOSE ONE]`  
-**Warm-up / reset procedure:** `[DEFINE IF RELEVANT]`  
-**Outlier policy:** `[PRE-DEFINE A RULE OR STATE “NO OUTLIERS REMOVED”]`
+For static metrics, record the repository commit, counting procedure, and deterministic result. The measurement script may be rerun to verify reproducibility.
 
-Do not claim five independent LOC observations. Do not discard inconvenient results without a pre-defined, justified rule.
+**Variable measurements:**
+
+If the team includes variable measurements, such as execution timing, perform at least five runs per implementation under identical conditions.
+
+For variable measurements:
+
+- Preserve every raw run.
+- Report the median.
+- Report the chosen spread statistic.
+- Document the warm-up and reset procedure.
+- Do not remove outliers without a predefined and justified rule.
+
+**Browser compatibility tests:**
+
+Browser compatibility is evaluated by browser/OS configuration and functional test outcomes. Record each configuration's actual result. Repeat inconsistent or failed tests when appropriate, but preserve the original result and document why a retest was performed.
+
+**Variable metric(s):** None currently defined.
+
+**Runs per implementation for variable metrics:** At least five if variable metrics are introduced.
+
+**Central statistic:** Median.
+
+**Spread statistic:** Min–max or IQR, to be selected if variable measurements are introduced.
+
+**Outlier policy:** No outliers removed unless a justified rule is defined before measurement.
 
 ### 6.4 Measurement script and reproducibility
 
-The repository should provide a documented command for generating measurements.
+The repository must provide a documented command for generating the final LOC and byte measurements.
 
-**Proposed command:** `[REPLACE WITH ACTUAL COMMAND, E.G. npm run measure]`  
-**Script path(s):** `[PATHS]`  
-**Output path(s):** `[PATHS]`
+At the time of this specification update, the measurement script and its exact command have not been verified in the remote repository.
 
-Document:
+**Script path(s):** `[TO BE COMPLETED]`
+
+**Measurement command:** `[TO BE COMPLETED]`
+
+**Output path(s):** `results/measurements/`
+
+Do not publish an example command as an executable project command until the corresponding script exists and has been tested.
+
+The final measurement documentation must include:
 
 - Prerequisites and tool versions.
-- Exact command(s), including working directory.
+- Exact commands, including the working directory.
 - Included and excluded files.
 - Output format and field definitions.
 - Whether the command modifies files.
@@ -790,47 +870,69 @@ The project has two members. Work can be divided, but both members remain respon
 
 ## 12. Pre-measurement readiness checklist
 
-Do not begin final data collection until the critical design and measurement decisions are approved.
+This checklist tracks the current project state. A checked item must be supported by an implementation, a decision, or recorded evidence.
 
 ### Research and implementation
 
-- [ ] Both members approve the research question and scope.
-- [ ] Both members approve the hypotheses.
-- [ ] The behavior contract is complete and approved.
-- [ ] Baseline and Native implementations target the same observable behavior.
-- [ ] Native implementation uses the agreed declarative approach, or exceptions are documented.
+- [x] Research question and experiment scope are documented.
+- [ ] Both members have formally approved the research question and scope.
+- [ ] Both members have approved the hypotheses.
+- [ ] The behavior contract is complete and approved by both members.
+- [ ] Baseline and Native implementations have been reviewed for equivalent observable behavior.
+- [ ] Native implementation uses the agreed declarative approach.
+- [ ] Any imperative JavaScript in Native B has been reviewed and justified.
 - [ ] No unnecessary feature exists in only one implementation.
 - [ ] Baseline implementation has been reviewed to ensure it is minimal but fair.
+- [ ] Both implementations are committed to the repository.
 
 ### Measurement
 
-- [ ] LOC inclusion/exclusion rules are frozen.
-- [ ] JavaScript byte-counting method and settings are frozen.
-- [ ] Measurement scripts and exact commands are documented.
-- [ ] Static counts are distinguished from variable measurements.
-- [ ] Repeated-run and summary-statistic rules are documented.
-- [ ] Raw output format and storage paths are defined.
+- [x] Primary and secondary metrics are defined.
+- [x] LOC inclusion and exclusion principles are documented.
+- [x] Static measurements are distinguished from variable measurements.
+- [x] The repeated-run principle is documented.
+- [ ] Final LOC inclusion/exclusion rules are verified against the actual source files.
+- [ ] JavaScript byte-counting tool and settings are selected.
+- [ ] Measurement scripts and exact commands are implemented and documented.
+- [ ] Raw measurement output format and storage paths are verified.
+- [ ] Baseline and Native measurements have been collected.
 
 ### Browser testing
 
-- [ ] Browser matrix is fixed.
-- [ ] Exact browser and OS versions are recorded.
-- [ ] API availability and functional behavior are tracked separately.
-- [ ] Test steps and PASS/FAIL rules are clear.
-- [ ] Evidence storage location is defined.
+- [x] Functional test cases F01–F10 are defined.
+- [x] API availability and functional behavior are tracked separately.
+- [x] Chrome on Windows 11 has been tested for Native B.
+- [x] The Chrome Native B test result has been exported as JSON.
+- [ ] Firefox on Windows 11 has been tested.
+- [ ] Edge on Windows 11 has been tested.
+- [ ] Baseline A has been tested in the selected browser configurations.
+- [ ] Exact browser and operating system versions have been recorded for all configurations.
+- [ ] The browser matrix has been frozen and approved.
+- [ ] All browser test evidence has been committed to the repository.
 
 ### Reproducibility
 
-- [ ] Repository can be cloned from a clean environment.
+- [ ] Repository can be cloned from a clean environment with all required implementation and test files.
 - [ ] Prerequisites and tool versions are documented.
+- [ ] Browser test procedure works from the documented starting point.
 - [ ] Measurement command works from the documented starting point.
 - [ ] A second team member has independently run the procedure.
-- [ ] Results can be traced to commit, command, environment, and raw files.
+- [ ] Results can be traced to the repository commit, command, environment, and raw files.
 
-**Readiness decision:** `NOT APPROVED UNTIL BOTH MEMBERS COMPLETE SECTION 10 AND ALL CRITICAL CHECKLIST ITEMS ARE VERIFIED`  
-**Outstanding blockers:** `[LIST OR “NONE”]`  
-**Approved by:** `[BOTH MEMBERS]`  
-**Date:** `[YYYY-MM-DD]`
+**Current readiness decision:** PARTIALLY READY — native Chrome testing has been completed, but the full browser matrix, baseline validation, and final measurement process remain incomplete.
+
+**Outstanding blockers:**
+
+1. Complete Firefox and Edge testing on Windows 11.
+2. Verify and commit both implementation versions.
+3. Complete baseline browser testing.
+4. Implement and validate the LOC and byte measurement process.
+5. Freeze and approve the final browser matrix.
+6. Perform a clean-clone reproducibility check.
+
+**Approved by:** To be completed by both members.
+
+**Date:** 2026-12-04
 
 ---
 
@@ -838,11 +940,15 @@ Do not begin final data collection until the critical design and measurement dec
 
 Any change to the protocol after approval must be recorded. State whether the change affects comparability and whether earlier measurements need to be repeated.
 
-| Date           | Author             | Change                                                                                                                                  | Reason                                                 | Impact / data to recollect                                      |
-| -------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------- |
-| `[YYYY-MM-DD]` | `[NAME]`           | Initial draft                                                                                                                           | Created for team review                                | No data collected                                               |
-| `2026-12-02`   | `Phase 1 revision` | Version 1.1.0 — defined API scope, behavior contract, and JavaScript baseline; clarified compatibility references and measurement rules | Prepare protocol for team review before implementation | No empirical results added; approval and testing remain pending |
-| `[YYYY-MM-DD]` | `[NAME]`           | `[CHANGE]`                                                                                                                              | `[REASON]`                                             | `[IMPACT]`                                                      |
+| Date       | Author           | Change                                                                                                                                                                              | Reason                                                                          | Impact / data to recollect                                                                                          |
+| ---------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| YYYY-MM-DD | Team             | Initial draft                                                                                                                                                                       | Created for team review                                                         | No data collected                                                                                                   |
+| 2026-12-02 | Phase 1 revision | Version 1.1.0 — defined API scope, behavior contract, JavaScript baseline, compatibility references, and measurement rules                                                          | Prepare protocol for team review before implementation                          | No empirical results added                                                                                          |
+| 2026-12-04 | Trí              | Updated Section 3 with the current implementation directory plan and clarified the JavaScript inventory requirements                                                                | Reflect the current native implementation and browser test setup                | Verify actual source paths and JavaScript files before final measurement                                            |
+| 2026-12-04 | Trí              | Updated Section 5 with the first recorded Native B Chrome/Windows 11 result: Chrome 158.0.0.0, feature detection supported, 10/10 functional tests passed                           | Preserve the first browser compatibility evidence                               | No recollection required for the recorded Chrome run; Firefox, Edge, and remaining configurations are still pending |
+| 2026-12-04 | Trí              | Updated Section 6 to distinguish static LOC/byte measurements from variable measurements and clarified that no measurement command or result should be reported before verification | Improve measurement validity and prevent fabricated or non-reproducible results | LOC and byte measurements remain pending                                                                            |
+| 2026-12-04 | Trí              | Updated Section 12 to reflect the actual project readiness status and outstanding work                                                                                              | Track completed and incomplete tasks transparently                              | Complete the remaining checklist items before final data collection                                                 |
+| YYYY-MM-DD | [NAME]           | [FUTURE CHANGE]                                                                                                                                                                     | [REASON]                                                                        | [IMPACT / DATA TO RECOLLECT]                                                                                        |
 
 ---
 
@@ -876,27 +982,6 @@ Do not cite a source for a claim it does not support. Verify exact browser versi
 
 ---
 
-## Phase 1 completion status
-
-The research and protocol-design work for Phase 1 is documented here:
-
-- API scope and declarative Native B approach: Sections 2.2 and 2.2.1.
-- Minimal JavaScript baseline design: Section 2.3.
-- Observable behavior contract and test cases: Section 4.
-- Browser support reference thresholds separated from actual team test results: Section 5.
-- Measurement definitions and repeatability rules: Section 6.
-
-**Still pending and intentionally not fabricated:**
-
-- Approval by both team members and protocol sign-off.
-- Exact browser and operating-system versions selected for the frozen matrix.
-- Actual implementation paths, tool versions, commands, and commit hashes.
-- Actual browser test outcomes, screenshots/logs, LOC counts, and byte counts.
-
-Do not mark the protocol approved until both members review the behavior contract and baseline. Do not treat reference support thresholds as experimental results.
-
----
-
 ## Appendix A — Suggested final repository structure
 
 This is a suggested structure, not a requirement to use these exact directory names.
@@ -925,11 +1010,3 @@ seminar-css-popover/
 ```
 
 The seminar submission requirements should be checked against the assignment brief. In particular, retain all required deliverables and ensure the submitted ZIP includes the `.git` directory if the brief requires it.
-
-## Appendix B — Final protocol sign-off
-
-By signing off, both members confirm that they understand the comparison, behavior contract, measurement definitions, browser matrix, and limitations. Sign-off does not mean results are known in advance.
-
-- **Member A:** `[NAME / INITIALS]` — `[DATE]`
-- **Member B:** `[NAME / INITIALS]` — `[DATE]`
-- **Git commit containing approved protocol:** `[COMMIT HASH]`
