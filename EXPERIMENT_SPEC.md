@@ -3,10 +3,10 @@
 > **Project topic:** CSS replacing JavaScript: Anchor Positioning, Popover, Container Style Queries  
 > **Experiment focus:** Native HTML Popover API vs. a JavaScript-controlled popover  
 > **Research question:** _How much JavaScript can the native HTML Popover API eliminate compared with a JavaScript-controlled popover, and what browser coverage trade-off does it introduce?_  
-> **Document status:** Phase 1 protocol proposal — technical design defined; pending team approval and empirical validation  
+> **Document status:** Phase 1 protocol proposal — technical design defined; empirical validation in progress; pending team approval
 > **Team size:** 2 members  
-> **Last updated:** 2026-12-02  
-> **Specification version:** 1.1.0
+> **Last updated:** 2026-12-06
+> **Specification version:** 1.1.1
 
 ---
 
@@ -439,7 +439,7 @@ The following configurations are included in the current testing plan.
 | ID  | Browser         | Platform / OS | Exact browser version | Exact OS version                        | Testing status                         |
 | --- | --------------- | ------------- | --------------------- | --------------------------------------- | -------------------------------------- |
 | B01 | Google Chrome   | Windows 11    | 158.0.0.0             | Windows 11 — exact build to be recorded | Native: Tested                         |
-| B02 | Microsoft Edge  | Windows 11    | To be recorded        | Windows 11 — exact build to be recorded | Not run                                |
+| B02 | Microsoft Edge  | Windows 11    | 158.0.0.0             | Windows 11 — exact build to be recorded | Native: Tested                         |
 | B03 | Mozilla Firefox | Windows 11    | To be recorded        | Windows 11 — exact build to be recorded | Not run                                |
 | B04 | Safari          | macOS         | To be recorded        | To be recorded                          | Not run / availability to be confirmed |
 | B05 | Safari          | iOS           | To be recorded        | To be recorded                          | Not run / availability to be confirmed |
@@ -457,7 +457,7 @@ The following table records the currently available native implementation eviden
 | ID                         | API availability | Baseline overall result | Native overall result | Failed test IDs | Evidence path                              |
 | -------------------------- | ---------------- | ----------------------- | --------------------- | --------------- | ------------------------------------------ |
 | B01 — Chrome / Windows 11  | Supported        | Not run / not recorded  | PASS — 10/10          | None            | `results/browser-tests/chrome/windows-11/` |
-| B02 — Edge / Windows 11    | Unknown          | Not run                 | Not run               | N/A             | To be collected                            |
+| B02 — Edge / Windows 11    | Supported        | Not run / not recorded  | PASS — 10/10          | None            | `results/browser-tests/edge/windows-11/`   |
 | B03 — Firefox / Windows 11 | Unknown          | Not run                 | Not run               | N/A             | To be collected                            |
 | B04 — Safari / macOS       | Unknown          | Not run                 | Not run               | N/A             | To be collected                            |
 | B05 — Safari / iOS         | Unknown          | Not run                 | Not run               | N/A             | To be collected                            |
@@ -480,6 +480,25 @@ The raw JSON export must be retained without modification under:
 `results/browser-tests/chrome/windows-11/`
 
 The baseline result for this configuration has not yet been recorded in the available evidence. Therefore, the Chrome result above must not be presented as a completed comparison between Baseline A and Native B.
+
+**B02 native test record:**
+
+- Browser: Microsoft Edge
+- Browser version: `158.0.0.0`
+- Operating system: Windows 11
+- Feature detection: Supported
+- Total functional test cases: 10
+- Passed test cases: 10
+- Failed test cases: 0
+- Overall result: PASS
+- Tester: Trí
+- Test timestamp: `2026-12-06T16:37:44.193Z`
+
+The raw JSON export must be retained without modification under:
+
+`results/browser-tests/edge/windows-11/`
+
+The Baseline A result for this configuration has not yet been recorded. Therefore, this result must not be presented as a completed comparison between Baseline A and Native B.
 
 ### 5.3 Report three separate compatibility concepts
 
@@ -903,8 +922,9 @@ This checklist tracks the current project state. A checked item must be supporte
 - [x] API availability and functional behavior are tracked separately.
 - [x] Chrome on Windows 11 has been tested for Native B.
 - [x] The Chrome Native B test result has been exported as JSON.
+- [x] The Edge Native B test result has been exported as JSON.
 - [ ] Firefox on Windows 11 has been tested.
-- [ ] Edge on Windows 11 has been tested.
+- [x] Edge on Windows 11 has been tested for Native B.
 - [ ] Baseline A has been tested in the selected browser configurations.
 - [ ] Exact browser and operating system versions have been recorded for all configurations.
 - [ ] The browser matrix has been frozen and approved.
@@ -919,16 +939,17 @@ This checklist tracks the current project state. A checked item must be supporte
 - [ ] A second team member has independently run the procedure.
 - [ ] Results can be traced to the repository commit, command, environment, and raw files.
 
-**Current readiness decision:** PARTIALLY READY — native Chrome testing has been completed, but the full browser matrix, baseline validation, and final measurement process remain incomplete.
+**Current readiness decision:** PARTIALLY READY — Native B has passed the recorded Chrome and Edge tests on Windows 11. The full browser matrix, Baseline A validation, and final measurement process remain incomplete.
 
 **Outstanding blockers:**
 
-1. Complete Firefox and Edge testing on Windows 11.
+1. Complete Firefox testing and determine whether the planned Safari configurations can be tested.
 2. Verify and commit both implementation versions.
-3. Complete baseline browser testing.
+3. Complete Baseline A browser testing in the selected configurations.
 4. Implement and validate the LOC and byte measurement process.
 5. Freeze and approve the final browser matrix.
 6. Perform a clean-clone reproducibility check.
+7. Commit all raw browser-test evidence and record the corresponding repository commit hashes.
 
 **Approved by:** To be completed by both members.
 
@@ -940,15 +961,16 @@ This checklist tracks the current project state. A checked item must be supporte
 
 Any change to the protocol after approval must be recorded. State whether the change affects comparability and whether earlier measurements need to be repeated.
 
-| Date       | Author           | Change                                                                                                                                                                              | Reason                                                                          | Impact / data to recollect                                                                                          |
-| ---------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| YYYY-MM-DD | Team             | Initial draft                                                                                                                                                                       | Created for team review                                                         | No data collected                                                                                                   |
-| 2026-12-02 | Phase 1 revision | Version 1.1.0 — defined API scope, behavior contract, JavaScript baseline, compatibility references, and measurement rules                                                          | Prepare protocol for team review before implementation                          | No empirical results added                                                                                          |
-| 2026-12-04 | Trí              | Updated Section 3 with the current implementation directory plan and clarified the JavaScript inventory requirements                                                                | Reflect the current native implementation and browser test setup                | Verify actual source paths and JavaScript files before final measurement                                            |
-| 2026-12-04 | Trí              | Updated Section 5 with the first recorded Native B Chrome/Windows 11 result: Chrome 158.0.0.0, feature detection supported, 10/10 functional tests passed                           | Preserve the first browser compatibility evidence                               | No recollection required for the recorded Chrome run; Firefox, Edge, and remaining configurations are still pending |
-| 2026-12-04 | Trí              | Updated Section 6 to distinguish static LOC/byte measurements from variable measurements and clarified that no measurement command or result should be reported before verification | Improve measurement validity and prevent fabricated or non-reproducible results | LOC and byte measurements remain pending                                                                            |
-| 2026-12-04 | Trí              | Updated Section 12 to reflect the actual project readiness status and outstanding work                                                                                              | Track completed and incomplete tasks transparently                              | Complete the remaining checklist items before final data collection                                                 |
-| YYYY-MM-DD | [NAME]           | [FUTURE CHANGE]                                                                                                                                                                     | [REASON]                                                                        | [IMPACT / DATA TO RECOLLECT]                                                                                        |
+| Date       | Author           | Change                                                                                                                                                                                                    | Reason                                                                          | Impact / data to recollect                                                                                                                                     |
+| ---------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| YYYY-MM-DD | Team             | Initial draft                                                                                                                                                                                             | Created for team review                                                         | No data collected                                                                                                                                              |
+| 2026-12-02 | Phase 1 revision | Version 1.1.0 — defined API scope, behavior contract, JavaScript baseline, compatibility references, and measurement rules                                                                                | Prepare protocol for team review before implementation                          | No empirical results added                                                                                                                                     |
+| 2026-12-04 | Trí              | Updated Section 3 with the current implementation directory plan and clarified the JavaScript inventory requirements                                                                                      | Reflect the current native implementation and browser test setup                | Verify actual source paths and JavaScript files before final measurement                                                                                       |
+| 2026-12-04 | Trí              | Updated Section 5 with the first recorded Native B Chrome/Windows 11 result: Chrome 158.0.0.0, feature detection supported, 10/10 functional tests passed                                                 | Preserve the first browser compatibility evidence                               | No recollection required for the recorded Chrome run; Firefox, Edge, and remaining configurations are still pending                                            |
+| 2026-12-04 | Trí              | Updated Section 6 to distinguish static LOC/byte measurements from variable measurements and clarified that no measurement command or result should be reported before verification                       | Improve measurement validity and prevent fabricated or non-reproducible results | LOC and byte measurements remain pending                                                                                                                       |
+| 2026-12-04 | Trí              | Updated Section 12 to reflect the actual project readiness status and outstanding work                                                                                                                    | Track completed and incomplete tasks transparently                              | Complete the remaining checklist items before final data collection                                                                                            |
+| YYYY-MM-DD | [NAME]           | [FUTURE CHANGE]                                                                                                                                                                                           | [REASON]                                                                        | [IMPACT / DATA TO RECOLLECT]                                                                                                                                   |
+| 2026-12-06 | Trí              | Updated Section 5 with the Native B Edge/Windows 11 result: Edge 158.0.0.0, Popover API supported, and 10/10 functional tests passed. Updated Section 12 to reflect the additional browser-test evidence. | Record the second Native B browser configuration tested on Windows 11.          | No recollection required if the approved protocol and test procedure remain unchanged. Baseline A, Firefox, Safari, and final measurement work remain pending. |
 
 ---
 
