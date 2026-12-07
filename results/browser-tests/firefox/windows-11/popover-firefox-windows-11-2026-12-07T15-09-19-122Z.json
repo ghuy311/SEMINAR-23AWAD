@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "testType": "manual-native-popover-compatibility",
   "timestamp": "2026-12-07T15:09:19.122Z",
-  "browserVersion": "Firefox",
+  "browserVersion": "Firefox 161.0",
   "operatingSystemAndDevice": "Windows 11",
   "tester": "Trí",
   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0",

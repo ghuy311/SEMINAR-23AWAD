@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "testType": "manual-native-popover-compatibility",
+  "timestamp": "2026-12-07T15:49:35.223Z",
+  "browserVersion": "Safari",
+  "operatingSystemAndDevice": "iOS 17.7.1, iPhone",
+  "tester": "Trí",
+  "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_7_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.8 Mobile/15E148 Safari/604.1",
+  "featureDetection": {
+    "property": "HTMLElement.prototype.popover",
+    "supported": true
+  },
+  "behavior": {
+    "totalCases": 10,
+    "passedCases": 6,
+    "allCasesPassed": false,
+    "cases": {
+      "F01": "pass",
+      "F02": "pass",
+      "F03": "pass",
+      "F04": "not_passed_or_not_run",
+      "F05": "not_passed_or_not_run",
+      "F06": "not_passed_or_not_run",
+      "F07": "pass",
+      "F08": "not_passed_or_not_run",
+      "F09": "pass",
+      "F10": "pass"
+    }
+  },
+  "notes": null
+}

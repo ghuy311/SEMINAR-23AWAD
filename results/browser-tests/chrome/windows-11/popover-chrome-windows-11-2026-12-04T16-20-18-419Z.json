@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "testType": "manual-native-popover-compatibility",
   "timestamp": "2026-12-04T16:20:18.419Z",
-  "browserVersion": "Chrome",
+  "browserVersion": "Chrome 158.0.0.0",
   "operatingSystemAndDevice": "Windows 11",
   "tester": "Trí",
   "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
