@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "testType": "manual-native-popover-compatibility",
+  "timestamp": "2026-12-07T16:16:55.406Z",
+  "browserVersion": "Safari",
+  "operatingSystemAndDevice": "iOS 17.7.1, iPhone",
+  "tester": "Trí",
+  "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_7_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.8 Mobile/15E148 Safari/604.1",
+  "featureDetection": {
+    "property": "HTMLElement.prototype.popover",
+    "supported": true
+  },
+  "behavior": {
+    "totalCases": 10,
+    "passedCases": 6,
+    "allCasesPassed": false,
+    "cases": {
+      "F01": "pass",
+      "F02": "pass",
+      "F03": "pass",
+      "F04": "not_passed_or_not_run",
+      "F05": "not_passed_or_not_run",
+      "F06": "not_passed_or_not_run",
+      "F07": "pass",
+      "F08": "not_passed_or_not_run",
+      "F09": "pass",
+      "F10": "pass"
+    }
+  },
+  "notes": "During manual testing on Safari for iOS, the native popover opened successfully when the trigger was activated. However, clicking outside the popover content did not close it as expected (F05: FAIL). Tests F04 (Escape key dismissal), F06 (keyboard activation) and F08 (focus restoration after closing) could not be performed in the current test environment and are therefore marked as NOT RUN. No conclusions about the behavior of these untested cases can be drawn from this test session."
+}

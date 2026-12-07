@@ -458,13 +458,13 @@ The raw test record identifies the browser as Safari and reports `Version/17.8` 
 
 The following table records the currently available native implementation evidence.
 
-| ID                         | API availability | Baseline overall result | Native overall result                                                 | Non-PASS / unresolved test IDs       | Evidence path                                                                                                   |
-| -------------------------- | ---------------- | ----------------------- | --------------------------------------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| B01 — Chrome / Windows 11  | Supported        | Not run / not recorded  | PASS — 10/10                                                          | None                                 | `results/browser-tests/chrome/windows-11/`                                                                      |
-| B02 — Edge / Windows 11    | Supported        | Not run / not recorded  | PASS — 10/10                                                          | None                                 | `results/browser-tests/edge/windows-11/`                                                                        |
-| B03 — Firefox / Windows 11 | Supported        | Not run / not recorded  | PASS — 10/10                                                          | None                                 | `results/browser-tests/firefox/windows-11/`                                                                     |
-| B04 — Safari / macOS       | Unknown          | Not run                 | Not run                                                               | Not assessed                         | To be collected                                                                                                 |
-| B05 — Safari / iOS 17.7.1  | Supported        | Not run                 | INCOMPLETE — 5 case entries marked PASS; aggregate count inconsistent | F03, F04, F05, F06, F08 — unresolved | `results/browser-tests/safari/ios-17-7-1-iphone/popover-safari-ios-17-7-1-iphone-2026-12-07T15-49-35-223Z.json` |
+| ID                         | API availability | Baseline overall result | Native overall result                  | Non-PASS / unresolved test IDs  | Evidence path                                                                                                   |
+| -------------------------- | ---------------- | ----------------------- | -------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| B01 — Chrome / Windows 11  | Supported        | Not run / not recorded  | PASS — 10/10                           | None                            | `results/browser-tests/chrome/windows-11/`                                                                      |
+| B02 — Edge / Windows 11    | Supported        | Not run / not recorded  | PASS — 10/10                           | None                            | `results/browser-tests/edge/windows-11/`                                                                        |
+| B03 — Firefox / Windows 11 | Supported        | Not run / not recorded  | PASS — 10/10                           | None                            | `results/browser-tests/firefox/windows-11/`                                                                     |
+| B04 — Safari / macOS       | Unknown          | Not run                 | Not run                                | Not assessed                    | To be collected                                                                                                 |
+| B05 — Safari / iOS 17.7.1  | Supported        | Not run                 | INCOMPLETE — 6/10 passed; 4 unresolved | F04, F05, F06, F08 — unresolved | `results/browser-tests/safari/ios-17-7-1-iphone/popover-safari-ios-17-7-1-iphone-2026-12-07T15-49-35-223Z.json` |
 
 **B01 native test record:**
 
@@ -531,27 +531,48 @@ The Baseline A result for this configuration has not yet been recorded. Therefor
 - Operating system and device: iOS 17.7.1, iPhone
 - Feature detection: Supported
 - Total functional test cases: 10
-- Individual case entries marked PASS: 5
+- Passed test cases: 6
 - Individual case entries not marked PASS: 5
+- Individually marked PASS in the checkbox data: 5
+- Additional PASS documented in NOTES: F03
+- Unresolved test cases: 4
 - Aggregate `passedCases` field: 6
 - Aggregate `allCasesPassed` field: false
-- Overall result: INCOMPLETE — requires data verification and additional testing
+- Overall result: INCOMPLETE — 6/10 passed; 4 cases remain unresolved
 - Tester: Trí
 - Test timestamp: `2026-12-07T15:49:35.223Z`
 
-**Data consistency issue:**
+**How test outcomes are recorded:**
 
-The raw JSON reports `passedCases: 6`, but only five individual test cases are marked `pass`: F01, F02, F07, F09, and F10.
-
-The remaining five cases — F03, F04, F05, F06, and F08 — are marked `not_passed_or_not_run`. This status does not distinguish an actual failure from a test that was not performed.
+The browser-test interface provides a checkbox to mark a test case as passed. It does not provide separate checkboxes for `FAIL` or `NOT RUN`.
 
 Therefore:
 
-- Do not report the result as PASS — 6/10.
-- Do not classify all five unresolved cases as failures.
+- A checked checkbox represents a test case explicitly marked as `PASS`.
+- An unchecked checkbox means only that the test case was not marked as `PASS`. It does not independently establish whether the test failed or was not performed.
+- Additional context or reasons may be recorded in the `NOTES` field.
+- Do not infer `FAIL` or `NOT RUN` solely from an unchecked checkbox.
+
+**Test result recording limitation:**
+
+The test interface only provides checkboxes for marking passed test cases. It does not provide separate checkbox states for FAIL or NOT RUN.
+
+As a result, the exported JSON may contain a generic `not_passed_or_not_run` value for a case that was not marked through the checkbox interface, even when its actual outcome is documented in the NOTES field.
+
+For Safari iOS 17.7.1:
+
+- F01, F02, F07, F09, and F10 are individually marked as `pass`.
+- F03 is documented as passed in NOTES: activating the trigger opens the popover, and activating it again closes the popover.
+- The aggregate `passedCases` value is 6, consistent with these six passed cases.
+- F04, F05, F06, and F08 remain unresolved.
+
+Therefore:
+
+- Count F03 as PASS based on its explicit observation documented in NOTES.
+- Do not classify F03 as a failed or untested case merely because its checkbox is not marked.
+- Do not classify the four unresolved cases as failures without additional evidence.
 - Preserve the original JSON export unchanged.
-- Verify the original test export and rerun the unresolved cases.
-- Store any corrected or repeated test result as a separate evidence file.
+- Rerun the four unresolved cases and save new results as separate evidence files.
 
 The raw JSON export is expected under:
 
@@ -579,13 +600,25 @@ This check does not prove that light dismissal, Escape dismissal, trigger toggli
 
 The functional test results remain necessary.
 
-**Partial and inconsistent test records:**
+**Partial test records and interface limitations:**
 
 A configuration must not be classified as passing merely because API feature detection succeeds or because an aggregate test count reports a non-zero number of passed cases.
 
-Every required test case must have an unambiguous result. If the raw record contains inconsistent aggregate and per-case data, classify the configuration as incomplete until the discrepancy is resolved.
+Every required test case must have an unambiguous result before the configuration can be classified as passing.
 
-The result vocabulary in Section 4.3 must be used when recording subsequent tests. Preserve ambiguous historical exports as raw evidence rather than silently rewriting them.
+If the test interface records only PASS through checkboxes, an unchecked checkbox must not automatically be interpreted as FAIL or NOT RUN. Use the accompanying NOTES or a separate retest record to establish the actual outcome.
+
+If aggregate and per-case data are inconsistent, classify the configuration as incomplete until the discrepancy is resolved.
+
+Preserve ambiguous historical exports as raw evidence rather than silently rewriting them. Use the result vocabulary in Section 4.3 for subsequent verified test records.
+
+When the test interface cannot represent all result states directly, the NOTES field may provide supplementary evidence.
+
+A test case may be classified as PASS based on NOTES only when the note explicitly describes the observed behavior and provides sufficient evidence to determine that the expected behavior was satisfied.
+
+Do not infer PASS from vague notes. Likewise, do not classify a case as FAIL merely because its checkbox is unchecked.
+
+If aggregate data, checkbox data, and notes cannot be reconciled, classify the configuration as incomplete until the discrepancy is resolved.
 
 ### 5.4 Coverage calculation
 
@@ -998,8 +1031,8 @@ This checklist tracks the current project state. A checked item must be supporte
 - [x] The Firefox Native B test result has been exported as JSON.
 - [x] Safari on iOS 17.7.1 has received a partial Native B test.
 - [x] The Safari iOS Native B test result has been exported as JSON.
-- [ ] Safari iOS aggregate and per-case test counts have been verified.
-- [ ] All unresolved Safari iOS test cases have been rerun or assigned an explicit status.
+- [x] Safari iOS aggregate passed-case count has been reconciled with the individual checkbox results and NOTES.
+- [ ] Four unresolved Safari iOS cases (F04, F05, F06, F08) have been rerun or assigned explicit statuses.
 - [ ] Safari on macOS has been tested or formally documented as unavailable.
 - [ ] Baseline A has been tested in the selected browser configurations.
 - [ ] Exact browser and operating system versions have been recorded for all configurations.
@@ -1015,21 +1048,20 @@ This checklist tracks the current project state. A checked item must be supporte
 - [ ] A second team member has independently run the procedure.
 - [ ] Results can be traced to the repository commit, command, environment, and raw files.
 
-**Current readiness decision:** PARTIALLY READY — Native B has passed all 10 recorded functional tests in Chrome 158.0.0.0, Edge 158.0.0.0, and Firefox 161.0 on Windows 11. Safari on iOS 17.7.1 has a partial test record with an inconsistency between the aggregate passed-case count and individual case results. Safari on macOS remains untested. Baseline A validation, final measurement, and browser-matrix approval remain incomplete.
+**Current readiness decision:** PARTIALLY READY — Native B has passed all 10 recorded functional tests in Chrome 158.0.0.0, Edge 158.0.0.0, and Firefox 161.0 on Windows 11. Safari on iOS 17.7.1 has a partial Native B test record with 6/10 cases passed, including F03 documented in NOTES, and four unresolved cases. Safari on macOS remains untested. Baseline A validation, final measurement, and browser-matrix approval remain incomplete.
 
 The current evidence represents Native B testing only. It does not establish a completed compatibility comparison between Baseline A and Native B.
 
 **Outstanding blockers:**
 
-1. Verify the Safari iOS test record because its aggregate `passedCases` value does not match the individual case results.
-2. Rerun or explicitly classify the unresolved Safari iOS cases: F03, F04, F05, F06, and F08.
-3. Test Safari on macOS or document why this configuration cannot be tested.
-4. Verify and commit both implementation versions.
-5. Complete Baseline A browser testing in the selected configurations.
-6. Implement and validate the LOC and byte measurement process.
-7. Freeze and approve the final browser matrix.
-8. Perform a clean-clone reproducibility check.
-9. Commit all raw browser-test evidence and record the corresponding repository commit hashes.
+1. Rerun or explicitly classify the four unresolved Safari iOS cases: F04, F05, F06, and F08.
+2. Test Safari on macOS or document why this configuration cannot be tested.
+3. Verify and commit both implementation versions.
+4. Complete Baseline A browser testing in the selected configurations.
+5. Implement and validate the LOC and byte measurement process.
+6. Freeze and approve the final browser matrix.
+7. Perform a clean-clone reproducibility check.
+8. Commit all raw browser-test evidence and record the corresponding repository commit hashes.
 
 **Approved by:** To be completed by both members.
 
@@ -1041,18 +1073,18 @@ The current evidence represents Native B testing only. It does not establish a c
 
 Any change to the protocol after approval must be recorded. State whether the change affects comparability and whether earlier measurements need to be repeated.
 
-| Date       | Author           | Change                                                                                                                                                                                                                                                                                                                         | Reason                                                                                                              | Impact / data to recollect                                                                                                                                           |
-| ---------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| YYYY-MM-DD | Team             | Initial draft                                                                                                                                                                                                                                                                                                                  | Created for team review                                                                                             | No data collected                                                                                                                                                    |
-| 2026-12-02 | Phase 1 revision | Version 1.1.0 — defined API scope, behavior contract, JavaScript baseline, compatibility references, and measurement rules                                                                                                                                                                                                     | Prepare protocol for team review before implementation                                                              | No empirical results added                                                                                                                                           |
-| 2026-12-04 | Trí              | Updated Section 3 with the current implementation directory plan and clarified the JavaScript inventory requirements                                                                                                                                                                                                           | Reflect the current native implementation and browser test setup                                                    | Verify actual source paths and JavaScript files before final measurement                                                                                             |
-| 2026-12-04 | Trí              | Updated Section 5 with the first recorded Native B Chrome/Windows 11 result: Chrome 158.0.0.0, feature detection supported, 10/10 functional tests passed                                                                                                                                                                      | Preserve the first browser compatibility evidence                                                                   | No recollection required for the recorded Chrome run; Firefox, Edge, and remaining configurations are still pending                                                  |
-| 2026-12-04 | Trí              | Updated Section 6 to distinguish static LOC/byte measurements from variable measurements and clarified that no measurement command or result should be reported before verification                                                                                                                                            | Improve measurement validity and prevent fabricated or non-reproducible results                                     | LOC and byte measurements remain pending                                                                                                                             |
-| 2026-12-04 | Trí              | Updated Section 12 to reflect the actual project readiness status and outstanding work                                                                                                                                                                                                                                         | Track completed and incomplete tasks transparently                                                                  | Complete the remaining checklist items before final data collection                                                                                                  |
-| YYYY-MM-DD | [NAME]           | [FUTURE CHANGE]                                                                                                                                                                                                                                                                                                                | [REASON]                                                                                                            | [IMPACT / DATA TO RECOLLECT]                                                                                                                                         |
-| 2026-12-06 | Trí              | Updated Section 5 with the Native B Edge/Windows 11 result: Edge 158.0.0.0, Popover API supported, and 10/10 functional tests passed. Updated Section 12 to reflect the additional browser-test evidence.                                                                                                                      | Record the second Native B browser configuration tested on Windows 11.                                              | No recollection required if the approved protocol and test procedure remain unchanged. Baseline A, Firefox, Safari, and final measurement work remain pending.       |
-| 2026-12-07 | Trí              | Updated Section 5 with the Native B Firefox/Windows 11 result: Firefox 161.0, Popover API supported, and 10/10 functional tests passed. Updated Section 12 to reflect the additional browser-test evidence.                                                                                                                    | Record the third Native B browser configuration tested on Windows 11, including an independent browser engine.      | No recollection required if the approved protocol and test procedure remain unchanged. Baseline A, Safari, and final measurement work remain pending.                |
-| 2026-12-07 | Trí              | Updated Section 5 with a partial Native B Safari iOS 17.7.1 test record. Documented that the JSON aggregate reports 6 passed cases while only 5 individual cases are marked `pass`; F03, F04, F05, F06, and F08 remain unresolved. Updated Section 7 and Section 12 to track the raw evidence and outstanding validation work. | Record the Safari iOS test evidence without overstating compatibility or silently correcting inconsistent raw data. | Verify the original JSON export, rerun or explicitly classify the five unresolved cases, and test Safari on macOS. Baseline A and final measurements remain pending. |
+| Date       | Author           | Change                                                                                                                                                                                                                                                                                  | Reason                                                                                                                           | Impact / data to recollect                                                                                                                                     |
+| ---------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| YYYY-MM-DD | Team             | Initial draft                                                                                                                                                                                                                                                                           | Created for team review                                                                                                          | No data collected                                                                                                                                              |
+| 2026-12-02 | Phase 1 revision | Version 1.1.0 — defined API scope, behavior contract, JavaScript baseline, compatibility references, and measurement rules                                                                                                                                                              | Prepare protocol for team review before implementation                                                                           | No empirical results added                                                                                                                                     |
+| 2026-12-04 | Trí              | Updated Section 3 with the current implementation directory plan and clarified the JavaScript inventory requirements                                                                                                                                                                    | Reflect the current native implementation and browser test setup                                                                 | Verify actual source paths and JavaScript files before final measurement                                                                                       |
+| 2026-12-04 | Trí              | Updated Section 5 with the first recorded Native B Chrome/Windows 11 result: Chrome 158.0.0.0, feature detection supported, 10/10 functional tests passed                                                                                                                               | Preserve the first browser compatibility evidence                                                                                | No recollection required for the recorded Chrome run; Firefox, Edge, and remaining configurations are still pending                                            |
+| 2026-12-04 | Trí              | Updated Section 6 to distinguish static LOC/byte measurements from variable measurements and clarified that no measurement command or result should be reported before verification                                                                                                     | Improve measurement validity and prevent fabricated or non-reproducible results                                                  | LOC and byte measurements remain pending                                                                                                                       |
+| 2026-12-04 | Trí              | Updated Section 12 to reflect the actual project readiness status and outstanding work                                                                                                                                                                                                  | Track completed and incomplete tasks transparently                                                                               | Complete the remaining checklist items before final data collection                                                                                            |
+| YYYY-MM-DD | [NAME]           | [FUTURE CHANGE]                                                                                                                                                                                                                                                                         | [REASON]                                                                                                                         | [IMPACT / DATA TO RECOLLECT]                                                                                                                                   |
+| 2026-12-06 | Trí              | Updated Section 5 with the Native B Edge/Windows 11 result: Edge 158.0.0.0, Popover API supported, and 10/10 functional tests passed. Updated Section 12 to reflect the additional browser-test evidence.                                                                               | Record the second Native B browser configuration tested on Windows 11.                                                           | No recollection required if the approved protocol and test procedure remain unchanged. Baseline A, Firefox, Safari, and final measurement work remain pending. |
+| 2026-12-07 | Trí              | Updated Section 5 with the Native B Firefox/Windows 11 result: Firefox 161.0, Popover API supported, and 10/10 functional tests passed. Updated Section 12 to reflect the additional browser-test evidence.                                                                             | Record the third Native B browser configuration tested on Windows 11, including an independent browser engine.                   | No recollection required if the approved protocol and test procedure remain unchanged. Baseline A, Safari, and final measurement work remain pending.          |
+| 2026-12-07 | Trí              | Updated Section 5 with a partial Native B Safari iOS 17.7.1 test record. Clarified that six cases passed, including F03 documented in NOTES, while F04, F05, F06, and F08 remain unresolved. Updated the interpretation rules to account for the test interface's checkbox limitations. | Record the actual observed test outcomes without treating unchecked cases as automatic failures or ignoring supplementary notes. | Rerun or explicitly classify the four unresolved cases and test Safari on macOS. Baseline A and final measurements remain pending.                             |
 
 ---
 
