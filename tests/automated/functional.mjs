@@ -9,6 +9,7 @@ import os from 'node:os';
 import http from 'node:http';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright';
 
@@ -20,6 +21,7 @@ const runs = Number(opt('--runs', 5));
 const browserType = { chromium, firefox, webkit }[browserName];
 if (!browserType) { console.error(`unknown browser: ${browserName}`); process.exit(1); }
 const IMPLS = ['baseline', 'native'];
+const git = (cmd) => { try { return execSync(cmd, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return null; } };
 
 // ---- tiny static server for the repository -------------------------------
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8' };
@@ -137,7 +139,7 @@ const browser = await browserType.launch();
 const version = browser.version();
 const record = { schemaVersion: 1, testType: 'automated-playwright-functional', timestamp: new Date().toISOString(),
   browser: browserName, browserVersion: version, operatingSystem: `${os.type()} ${os.release()} ${os.arch()}`, tool: `playwright ${JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules/playwright/package.json'), 'utf8')).version}`,
-  node: process.version, viewport: '1280x720', runs, implementations: {}, crossImplementation: null };
+  node: process.version, commit: git('git rev-parse HEAD'), commitDirty: git('git rev-parse HEAD') ? git('git status --porcelain -- src tests/automated package.json') !== '' : null, viewport: '1280x720', runs, implementations: {}, crossImplementation: null };
 
 for (const impl of IMPLS) {
   const attempts = [];

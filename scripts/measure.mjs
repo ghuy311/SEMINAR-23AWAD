@@ -116,7 +116,7 @@ const commit = git('git rev-parse HEAD');
 const meta = {
   study: config.study,
   commit,
-  commit_dirty: commit ? git('git status --porcelain') !== '' : null,
+  commit_dirty: commit ? git('git status --porcelain -- src scripts package.json') !== '' : null, // inputs only: src/, scripts/, package.json
   commit_note: commit ? undefined : 'not a git checkout; commit unavailable',
   timestamp: new Date().toISOString(),
   environment: { os: `${os.type()} ${os.release()} ${os.arch()}`, runtime: `node ${process.version}`, gzip: `node:zlib gzip level 9, zlib ${process.versions.zlib}` }
