@@ -1,0 +1,43 @@
+{
+  "study": "native-popover-vs-js",
+  "commit": "7c7aaf5c08d5f845ed0a24d3218b597ccf187072",
+  "commit_dirty": true,
+  "timestamp": "2026-12-08T10:10:07.802Z",
+  "environment": {
+    "os": "Windows_NT 10.0.19045 x64",
+    "runtime": "node v26.13.0",
+    "gzip": "node:zlib gzip level 9, zlib 1.3.2.1-motley-456ae73"
+  },
+  "fixed_content_verified": {
+    "trigger_label": "Toggle details",
+    "trigger_type": "button",
+    "panel_text": "Popover content Clicking inside should keep this panel open. It should close when the trigger is activated again, Escape is pressed, or the user clicks outside. Inside-click target: click this text; the popover should stay open.",
+    "panel_role": "region",
+    "panel_labelledby": "popover-title"
+  },
+  "differences_by_design": {
+    "baseline_extra_stylesheets": [
+      "src/baseline/baseline.css"
+    ]
+  },
+  "results": {
+    "javascript_loc": {
+      "baseline": 30,
+      "native": 0,
+      "reduction_pct": 100
+    },
+    "javascript_raw_bytes": {
+      "baseline": 775,
+      "native": 0,
+      "reduction_pct": 100
+    },
+    "javascript_gzip_bytes": {
+      "baseline": 360,
+      "native": 0,
+      "reduction_pct": 100
+    }
+  },
+  "verification_runs": 5,
+  "all_runs_identical": true,
+  "note": "Reduction % = (baseline - native) / baseline * 100; null if baseline is 0. Source-code volume only; not a runtime, maintainability or quality claim."
+}
