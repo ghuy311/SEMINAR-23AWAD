@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JavaScript Popover — Experiment A</title><link rel="stylesheet" href="../native/styles.css"><link rel="stylesheet" href="baseline.css"></head>
+<body><main class="page">
+<p class="eyebrow">Experiment A · JavaScript baseline</p><h1>JavaScript-Controlled Popover</h1>
+<p>This implementation uses ordinary HTML plus plain JavaScript. The script owns open/close state, Escape handling, and outside-click dismissal.</p>
+<section class="card"><h2>Popover demonstration</h2>
+<button class="trigger" type="button" aria-controls="experiment-popover" aria-expanded="false">Toggle details</button>
+<div id="experiment-popover" class="popover-panel" hidden role="region" aria-labelledby="popover-title">
+<h3 id="popover-title">Popover content</h3>
+<p>Clicking inside should keep this panel open. It should close when the trigger is activated again, Escape is pressed, or the user clicks outside.</p>
+<p class="inside">Inside-click target: click this text; the popover should stay open.</p></div></section>
+<section class="card"><h2>Implementation boundary</h2><ul><li>One external script, <code>popover.js</code>; no framework or library.</li><li>The panel's <code>hidden</code> property is the single source of truth for open/closed state.</li><li>A trigger click handler, a document click handler, and a document keydown handler.</li><li>Non-modal panel with no focus trap.</li></ul></section>
+</main><script src="popover.js"></script></body></html>
