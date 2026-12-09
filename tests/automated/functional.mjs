@@ -22,7 +22,7 @@ const browserType = { chromium, firefox, webkit }[browserName];
 if (!browserType) { console.error(`unknown browser: ${browserName}`); process.exit(1); }
 const IMPLS = ['baseline', 'native'];
 // A documented behavioural difference that follows from the API's specified semantics (spec 4.3/4.4).
-class Difference extends Error {}
+class Difference extends Error { }
 const git = (cmd) => { try { return execSync(cmd, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return null; } };
 
 // ---- tiny static server for the repository -------------------------------
@@ -144,9 +144,20 @@ const CASES = [
 // ---- run -------------------------------------------------------------------
 const browser = await browserType.launch();
 const version = browser.version();
-const record = { schemaVersion: 1, testType: 'automated-playwright-functional', timestamp: new Date().toISOString(),
+const record = {
+  schemaVersion: 1, testType: 'automated-playwright-functional', timestamp: new Date().toISOString(),
   browser: browserName, browserVersion: version, operatingSystem: `${os.type()} ${os.release()} ${os.arch()}`, tool: `playwright ${JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules/playwright/package.json'), 'utf8')).version}`,
-  node: process.version, commit: git('git rev-parse HEAD'), commitDirty: git('git rev-parse HEAD') ? git('git status --porcelain -- src tests/automated package.json') !== '' : null, viewport: '1280x720', runs, implementations: {}, crossImplementation: null };
+  node: process.version, commit: git('git rev-parse HEAD'), commitDirty: git('git rev-parse HEAD') ? git('git status --porcelain -- src tests/automated package.json') !== '' : null, viewport: '1280x720', runs, implementations: {}, crossImplementation: null
+};
+
+// Precondition probe, independent of both implementations: does a mouse click focus a plain button here?
+// F04, F07 and F08 assume it does. WebKit (Safari) does not focus buttons on click, so there the trigger
+// never holds focus after a click for EITHER implementation. Recorded so the evidence explains itself.
+const probe = await browser.newPage();
+await probe.setContent('<button id="b">b</button>');
+await probe.click('#b');
+record.browserBehavior = { clickFocusesButton: await probe.evaluate(() => document.activeElement?.id === 'b') };
+await probe.close();
 
 for (const impl of IMPLS) {
   const attempts = [];
@@ -196,6 +207,7 @@ const file = path.join(outDir, `functional-${browserName}-${safe(version)}-${saf
 fs.writeFileSync(file, JSON.stringify(record, null, 2) + '\n');
 
 console.log(`\nFunctional contract on ${browserName} ${version}, ${runs} runs per case`);
+console.log(`  precondition: a mouse click ${record.browserBehavior.clickFocusesButton ? 'DOES' : 'does NOT'} focus a plain button in this browser (F04/F07/F08 assume it does)`);
 let bad = false;
 for (const impl of IMPLS) {
   const r = record.implementations[impl];
