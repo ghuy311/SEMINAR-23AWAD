@@ -1,7 +1,7 @@
 # Phase 2 (Huy): JavaScript baseline and measurement
 
 Everything here follows `EXPERIMENT_SPEC.md` (sections 2.3, 3.1, 3.3, 4, 6, 7). No file of Native B was changed.
-Status of the three review decisions: **approved by Trí** (see "Decisions" below).
+Status: decisions 1-3 were **approved by Trí**; decision 4 (F04/F08 in WebKit, option A) was made by Huy and awaits Trí's confirmation in the pull request.
 
 ## Commands (from the repository root; Node >= 20)
 
@@ -38,6 +38,8 @@ The authoritative values, commit hash and environment are in `results/measuremen
 2. **Static metrics: approved.** LOC and bytes are static: with unchanged source and commit the spread is 0. The five re-reads by `npm run measure` are verification runs, not five independent observations. The five attempts per case of the functional test are a separate repeated measurement and must be presented separately from LOC and bytes.
 3. **X04: approved with change.** The focus-restoration difference goes into REPORT.md as a *supplementary behavioural difference*, not as a Native B defect, and the runner now records `DIFFERENCE` for Native B instead of `FAIL`.
 
+4. **F04/F08 where a click does not focus a button: option A (decided by Huy, Trí to confirm).** The tests are not changed after seeing the WebKit result. F04 and F08 stay `FAIL` where they failed, and REPORT.md explains why (see the WebKit section below). Option B (adding keyboard-path variants) was considered and not chosen; it would have been a protocol change made after seeing results and would have needed a change-log entry.
+
 ## Finding: X04 (Escape after focus left the trigger)
 
 Open the panel, move focus to the page body, press Escape.
@@ -45,8 +47,23 @@ Open the panel, move focus to the page body, press Escape.
 - **Baseline A:** closes the panel and returns focus to the trigger, because its Escape handler always calls `trigger.focus()`.
 - **Native B:** closes the panel and focus stays on the body (observed in Chromium 159 on Windows).
 - **Why:** the HTML Standard's "hide a popover" algorithm (step 20, Living Standard as read on 2026-12-08) refocuses the previously focused element only when the document's focused element is inside the popover being closed. Native B therefore behaves as specified; the baseline implements one extra behaviour.
-- F04 and F08 pass for both implementations because a click already puts focus on the trigger. They do not separate the two cases; X04 does.
-- **What to write in REPORT.md:** one of the baseline's 30 LOC (`trigger.focus()`) provides a behaviour that Native B does not provide in this edge case, so the LOC reduction slightly overstates like-for-like equivalence. Firefox and WebKit behaviour is not yet recorded; run `npm run test:functional -- --browser firefox` and `-- --browser webkit` and commit the records.
+- **Same in three engines** (Playwright's Chromium 159.0.8154.6, Firefox 159.0 and WebKit 27.2 on Windows): Baseline A passes X04, Native B records `DIFFERENCE`.
+- F04 and F08 pass for both implementations in Chromium and Firefox because a click already puts focus on the trigger. They do not separate the two cases there; X04 does.
+
+## Finding: WebKit (F04 and F08)
+
+| Case | Baseline A | Native B |
+|---|---|---|
+| F01-F03, F05-F07, F09, F10 | PASS | PASS |
+| F04 Escape returns focus to the trigger | PASS | **FAIL** |
+| F08 focus on close | **FAIL** | **FAIL** |
+
+- WebKit does not focus a button when it is clicked (documented WebKit behaviour; WebKit Bugzilla 22261 and 236217; the same is documented for Safari on macOS), so after a click the trigger never holds focus, for either implementation.
+- F04: Baseline A passes because its Escape handler always calls `trigger.focus()`. Native B fails because focus was on `body`, not inside the popover, so the standard does not restore it. This is the X04 difference, reached through the ordinary click-then-Escape path.
+- F08: both fail the toggle-close expectation ("leaves focus on the trigger") because the trigger never had focus. The baseline failing too shows that F04, F07 and F08 carry an unstated precondition: a mouse click focuses the trigger.
+- The runner now records this precondition (`browserBehavior.clickFocusesButton`, measured on a plain button) in every new record. The earlier WebKit record does not contain it; keep it and re-run to add one.
+- **Limits:** this is Playwright's WebKit on Windows, not Safari. Safari on macOS and iOS must be tested by hand before any Safari claim. The four unresolved Safari iOS cases (F04, F05, F06, F08) may share this cause; that is a hypothesis to check, not a finding.
+- **What to write in REPORT.md:** the coverage trade-off is not "native stops working in WebKit" but "native's Escape focus behaviour differs from the baseline's in browsers that do not focus buttons on click". State it as observed in Playwright's WebKit 27.2 only.
 
 ## Other observations
 
@@ -55,7 +72,7 @@ Open the panel, move focus to the page body, press Escape.
 
 ## Not done / limits
 
-- Only Chromium is automated. Firefox, WebKit and real devices (Safari iOS, Safari macOS) remain Trí's manual matrix; the runner supports `--browser firefox|webkit` once those are installed.
+- Automated runs exist for Playwright's Chromium, Firefox and WebKit on Windows. Real devices and real Safari (iOS, macOS) remain Trí's manual matrix.
 - Spec 7.1 says to explain a static metric in the metadata rather than create artificial repeated records. The `verification` block in each measurement file is labelled as verification only (decision 2). If the team prefers, it can be reduced to a single `all_identical` flag.
 - LOC uses a small tokenizer (strings, template literals and regex literals by heuristic). It was checked against `grep` for `popover.js`; the rule is stated in `scripts/lib/count-loc.mjs`.
 - Section 10 rows "Primary metric", "Secondary metric", "Byte measures", "Browser matrix", "Raw output format" and "Test execution" are still open or pending; they were not part of the decisions above.
