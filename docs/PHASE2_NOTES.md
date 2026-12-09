@@ -1,48 +1,61 @@
 # Phase 2 (Huy): JavaScript baseline and measurement
 
-Everything here follows `EXPERIMENT_SPEC.md` (sections 2.3, 3.1, 3.3, 4, 6, 7). No existing file was changed.
+Everything here follows `EXPERIMENT_SPEC.md` (sections 2.3, 3.1, 3.3, 4, 6, 7). No file of Native B was changed.
+Status of the three review decisions: **approved by Trí** (see "Decisions" below).
 
 ## Commands (from the repository root; Node >= 20)
 
 | Purpose | Command | Output |
 |---|---|---|
 | Re-run the measurement (needs no packages) | `npm run measure` | `results/measurements/loc.json`, `js-bytes.json`, `summary.json` |
-| Automated F01-F10 on both implementations | `npm install && npx playwright install chromium`, then `npm run test:functional` | `results/automated-tests/functional-<browser>-<version>-<os>-<time>.json` |
+| Automated F01-F10 and supplementary checks on both implementations | `npm install && npx playwright install chromium`, then `npm run test:functional` | `results/automated-tests/functional-<browser>-<version>-<os>-<time>.json` |
 | Unit tests for the LOC counter | `npm run test:unit` | console |
 
 `test:functional` accepts `-- --browser firefox` or `-- --browser webkit` and `-- --runs N` (default 5).
-Neither command modifies source files. The functional command adds a new record file on every run; earlier records are kept as evidence (spec 4.2 step 8).
+Neither command modifies source files. The functional command adds a new record on every run; earlier records are kept as evidence (spec 4.2 step 8).
+A run exits with code 3 on any `FAIL` or `INCONSISTENT` case or when the two pages are not visually equivalent. A `DIFFERENCE` does not fail the run.
 
 ## What was added
 
-- `src/baseline/index.html`, `popover.js`, `baseline.css`: Baseline A, built from the frozen design in spec 2.3. 28 logical JavaScript lines, one external file, no library, no inline script.
+- `src/baseline/index.html`, `popover.js`, `baseline.css`: Baseline A, built from the frozen design in spec 2.3. **30 logical JavaScript lines** (after Prettier), one external file, no library, no inline script.
 - `scripts/measure.mjs`, `scripts/lib/count-loc.mjs`, `scripts/measure.config.json`: measurement (spec 6). The config is the JavaScript inventory of spec 3.3.
-- `tests/automated/functional.mjs`: F01-F10 automated, plus supplementary checks X01-X04 and a visual-equivalence check.
-- `tests/unit/count-loc.test.mjs`, `package.json`, `.gitignore`.
+- `tests/automated/functional.mjs`: F01-F10 automated, supplementary checks X01-X04, and a visual-equivalence check of the open panel.
+- `tests/unit/count-loc.test.mjs`, `package.json`, `.gitignore`, `.gitattributes` (LF line endings so byte counts match on every OS).
 
-## Decisions that need the team's approval
+## Result (reproduced independently by Trí)
 
-1. **Shared CSS.** `src/baseline/index.html` links `../native/styles.css` unchanged, so the two pages cannot drift. With that file alone the two panels were *not* equivalent in Chromium 158: the native panel sits `position: fixed` at the top-left of the viewport with a blue open border, while an ordinary `<div hidden>` stayed in the page flow with a grey border and a different text colour. `src/baseline/baseline.css` restates those browser defaults for non-popover elements only. `npm run measure` fails if the stylesheet lists differ from the config, and `test:functional` compares geometry and computed styles of the open panel (+-0.5 px). Alternative: move the shared rules to `src/shared/` (Appendix A) and edit both pages; that changes Trí's files.
-2. **Static metrics are not repeated observations.** Following spec 6.3, `loc.json` and `js-bytes.json` record one deterministic result plus 5 verification re-reads (`all_identical`). The brief asks for five runs with a spread: say in REPORT.md that for LOC and bytes the spread is 0 by construction, and that the functional test (5 attempts per case, all kept) is the repeated measurement. If the team wants a real variable metric, define it in spec 6.3 before measuring.
-3. **Zero is a real value for native.** Native has no JavaScript, so its LOC and bytes are 0 and the reduction is 100%. This is not missing data. The report must still say the claim covers popover open/close JavaScript only (README section 1).
+| | Baseline A | Native B |
+|---|---|---|
+| JavaScript LOC | 30 | 0 |
+| Raw bytes (UTF-8) | 775 | 0 |
+| Gzip bytes (level 9) | 360 | 0 |
 
-## Findings to carry into REPORT.md (observed in Chromium 158 on Linux; not yet cross-checked)
+The authoritative values, commit hash and environment are in `results/measurements/`. Native B's zeros are measured values: it loads no JavaScript.
 
-- **Escape and focus differ once focus has left the trigger (case X04).** Open the panel, move focus to the page body, press Escape. Baseline returns focus to the trigger (its `trigger.focus()` line); native closes the panel but focus stays on the body. F04 and F08 pass for both because a click already puts focus on the trigger, so the contract does not separate them. The LOC comparison does not capture this behavioural difference. Check it against the HTML Standard's popover focus rules and in Firefox and Safari before stating a cause.
-- **Baseline needs ARIA bookkeeping that native does not.** The baseline writes `aria-expanded` on every path (X01 passes). Chromium's accessibility tree reports `expanded` for the native trigger too, with no attribute (X03). Playwright's `ariaSnapshot()` reads DOM attributes only and does not show this state, so X03 uses the Chrome DevTools Protocol.
-- The native page's panel appears at the top-left corner of the viewport and covers the page heading when open. Both pages do the same, so the comparison is fair, but a screenshot may help on the slides.
+## Decisions (approved by Trí)
+
+1. **Shared CSS: approved.** `src/native/styles.css` stays the shared stylesheet and `src/baseline/baseline.css` stays as a baseline-only visual-equivalence shim. With the shared file alone the two panels were not equivalent in Chromium: the native panel is `position: fixed` at the top-left of the viewport with a blue open border, while an ordinary `<div hidden>` stays in the page flow with a grey border and a different text colour. The shim restates those browser defaults for elements without the `popover` attribute only. **REPORT.md must say that the baseline has an additional stylesheet to control browser default differences.** `npm run measure` fails if the stylesheet lists differ from the config, and `test:functional` compares geometry and computed styles of the open panel (+-0.5 px).
+2. **Static metrics: approved.** LOC and bytes are static: with unchanged source and commit the spread is 0. The five re-reads by `npm run measure` are verification runs, not five independent observations. The five attempts per case of the functional test are a separate repeated measurement and must be presented separately from LOC and bytes.
+3. **X04: approved with change.** The focus-restoration difference goes into REPORT.md as a *supplementary behavioural difference*, not as a Native B defect, and the runner now records `DIFFERENCE` for Native B instead of `FAIL`.
+
+## Finding: X04 (Escape after focus left the trigger)
+
+Open the panel, move focus to the page body, press Escape.
+
+- **Baseline A:** closes the panel and returns focus to the trigger, because its Escape handler always calls `trigger.focus()`.
+- **Native B:** closes the panel and focus stays on the body (observed in Chromium 159 on Windows).
+- **Why:** the HTML Standard's "hide a popover" algorithm (step 20, Living Standard as read on 2026-12-08) refocuses the previously focused element only when the document's focused element is inside the popover being closed. Native B therefore behaves as specified; the baseline implements one extra behaviour.
+- F04 and F08 pass for both implementations because a click already puts focus on the trigger. They do not separate the two cases; X04 does.
+- **What to write in REPORT.md:** one of the baseline's 30 LOC (`trigger.focus()`) provides a behaviour that Native B does not provide in this edge case, so the LOC reduction slightly overstates like-for-like equivalence. Firefox and WebKit behaviour is not yet recorded; run `npm run test:functional -- --browser firefox` and `-- --browser webkit` and commit the records.
+
+## Other observations
+
+- The baseline writes `aria-expanded` on every path (X01 passes). Chromium's accessibility tree also reports `expanded` for the native trigger with no attribute (X03). Playwright's `ariaSnapshot()` reads DOM attributes only and does not show this state, so X03 uses the Chrome DevTools Protocol (Chromium only).
+- The native panel appears at the top-left corner of the viewport and covers the page heading when open. Both pages do the same, so the comparison is fair; a screenshot may help on the slides.
 
 ## Not done / limits
 
-- The zip downloaded from GitHub has no `.git`, so `commit` is `null` in results produced there. After you commit, `npm run measure` records the hash and a dirty flag (spec 7.4 needs a commit hash).
-- Prettier has not been run on `popover.js`. Spec 6.1 does not require it; run it once, freeze, then re-measure.
-- Only Chromium was automated. Firefox, WebKit and real iOS/Windows devices remain Trí's manual matrix; the runner supports `--browser firefox|webkit` once installed.
-- LOC counts logical non-empty, non-comment lines with a small tokenizer (strings, template literals and regex literals handled by heuristic). It was checked against `grep` for this file; the rule is stated in `scripts/lib/count-loc.mjs`.
-
-## Text to paste into EXPERIMENT_SPEC.md once approved
-
-- **2.5 Project paths:** Baseline A source `src/baseline/`; Shared CSS `src/native/styles.css` (linked by both pages) plus `src/baseline/baseline.css` (baseline-only shim); Measurement scripts `scripts/`; Raw measurement results `results/measurements/`; Automated test records `results/automated-tests/`.
-- **3.1 Baseline A:** main file `src/baseline/popover.js`; handlers: `setOpen`, trigger `click`, document `click`, document `keydown`.
-- **3.3 inventory:** Baseline `src/baseline/popover.js` (LOC yes, bytes yes); Native: no JavaScript file.
-- **4.2 Automated test command:** `npm run test:functional` (working directory: repository root); evidence directory `results/automated-tests/`.
-- **6.1 / 6.2 / 6.4 command:** `npm run measure`; output `results/measurements/`; tools: Node.js (version recorded in the output), gzip via `node:zlib` level 9; minified bytes `N/A`.
+- Only Chromium is automated. Firefox, WebKit and real devices (Safari iOS, Safari macOS) remain Trí's manual matrix; the runner supports `--browser firefox|webkit` once those are installed.
+- Spec 7.1 says to explain a static metric in the metadata rather than create artificial repeated records. The `verification` block in each measurement file is labelled as verification only (decision 2). If the team prefers, it can be reduced to a single `all_identical` flag.
+- LOC uses a small tokenizer (strings, template literals and regex literals by heuristic). It was checked against `grep` for `popover.js`; the rule is stated in `scripts/lib/count-loc.mjs`.
+- Section 10 rows "Primary metric", "Secondary metric", "Byte measures", "Browser matrix", "Raw output format" and "Test execution" are still open or pending; they were not part of the decisions above.

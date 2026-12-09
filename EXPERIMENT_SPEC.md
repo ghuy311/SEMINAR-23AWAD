@@ -218,12 +218,13 @@ Complete these after creating the repository:
 
 | Item                    | Path                           |
 | ----------------------- | ------------------------------ |
-| Baseline A source       | `[E.G. src/baseline/]`         |
+| Baseline A source       | `src/baseline/`                |
 | Native B source         | `src/native/`                  |
-| Shared CSS/assets       | `[PATH]`                       |
-| Measurement scripts     | `[E.G. scripts/]`              |
-| Raw measurement results | `[E.G. results/measurements/]` |
+| Shared CSS/assets       | `src/native/styles.css` (linked unchanged by both pages); `src/baseline/baseline.css` (baseline-only visual-equivalence shim) |
+| Measurement scripts     | `scripts/`                     |
+| Raw measurement results | `results/measurements/`        |
 | Browser test evidence   | `results/browser-tests/`       |
+| Automated test records  | `results/automated-tests/`     |
 
 ### 2.6 Test environment record
 
@@ -258,7 +259,7 @@ The implementation must provide:
 - The agreed keyboard and focus behavior.
 - Synchronization between the panel visibility and the trigger's `aria-expanded` attribute.
 
-**Implementation status:** The baseline implementation and its final source paths must be verified before the comparison is considered complete.
+**Implementation status:** Implemented in `src/baseline/` (2026-12-08). `npm run test:functional` runs F01–F10 on both implementations; records are in `results/automated-tests/`. Baseline A has not yet been tested in the other browser configurations of Section 5.
 
 **Markup and implementation notes:**
 
@@ -266,11 +267,13 @@ The baseline uses a semantic HTML button as the trigger and an ordinary HTML con
 
 **JavaScript files and functions:**
 
-- Source directory: `src/baseline/` — to be verified against the committed repository.
-- Main implementation file: `[TO BE COMPLETED]`
-- Functions and event handlers: `[TO BE COMPLETED AFTER SOURCE REVIEW]`
+- Source directory: `src/baseline/`
+- Main implementation file: `src/baseline/popover.js` (one external script; no inline script, no library)
+- Functions and event handlers: `setOpen(open)`; trigger `click` handler (toggle); document `click` handler (outside-click dismissal); document `keydown` handler (Escape: close, then `trigger.focus()`).
 
 The implementation must be reviewed against the behavior contract in Section 4 before final LOC and byte measurements.
+
+**Stylesheets:** The baseline page links `../native/styles.css` unchanged and adds `src/baseline/baseline.css`, a shim that restates, for a non-popover element, the browser defaults that a `[popover]` element receives (fixed placement, text colour, overflow, and the open-state border). Without it the two panels render differently (observed in Chromium 159 on Windows). The shim applies only to elements without the `popover` attribute, so it cannot affect Native B. Approved by Trí on 2026-12-08. REPORT.md must state that the baseline has this additional stylesheet.
 
 ### 3.2 Native B — HTML Popover API
 
@@ -310,12 +313,12 @@ The following inventory defines the files that must be reviewed before final mea
 
 | Version  | File                           | Purpose                                        | Include in LOC?             | Include in bytes?           | Reason for exclusion               |
 | -------- | ------------------------------ | ---------------------------------------------- | --------------------------- | --------------------------- | ---------------------------------- |
-| Baseline | `src/baseline/[FILE]`          | JavaScript-controlled popover behavior         | Yes, if implementation code | Yes, if implementation code | N/A                                |
-| Native   | `src/native/[FILE]`            | Any JavaScript required by Native B            | Yes, if implementation code | Yes, if implementation code | N/A                                |
+| Baseline | `src/baseline/popover.js`      | JavaScript-controlled popover behavior         | Yes                         | Yes                         | N/A                                |
+| Native   | None                           | Native B loads no JavaScript file              | N/A (0 lines)               | N/A (0 bytes)               | No JavaScript is loaded; `npm run measure` fails if the page loads any script |
 | Both     | `tests/browser-compatibility/` | Browser compatibility test interface and logic | No                          | No                          | Test code, not implementation code |
 | Both     | `scripts/`                     | Measurement scripts, if present                | No                          | No                          | Measurement tooling                |
 
-The exact JavaScript filenames must be confirmed from the final repository before collecting LOC and byte measurements.
+Confirmed on 2026-12-08. The machine-checked inventory is `scripts/measure.config.json`: `npm run measure` fails if a page loads a script that is not listed, contains an inline script or an inline event-handler attribute, or loads a remote script. Stylesheets are not counted; `src/baseline/baseline.css` is a documented baseline-only difference.
 
 Do not count browser test code, measurement scripts, build configuration, or unrelated application code as popover implementation code. Apply the same inclusion and exclusion rules to both versions.
 
@@ -395,9 +398,9 @@ For every implementation and browser configuration:
 7. Record browser name, exact version, OS version, test date, and commit hash.
 8. If a test is repeated, record each attempt and the reason for repetition.
 
-**Manual test instructions / script:** `[PATH OR LINK WITHIN REPOSITORY]`  
-**Automated test command, if applicable:** `[EXACT COMMAND]`  
-**Evidence directory:** `[PATH]`
+**Manual test instructions / script:** `tests/browser-compatibility/index.html` (manual harness)  
+**Automated test command, if applicable:** `npm run test:functional` (working directory: repository root; Chromium by default, add `-- --browser firefox` or `-- --browser webkit`; `-- --runs N`, default 5; needs `npm install` and `npx playwright install <browser>`)  
+**Evidence directory:** `results/browser-tests/` (manual harness) and `results/automated-tests/` (automated runner)
 
 ### 4.3 Result vocabulary
 
@@ -408,8 +411,22 @@ Use these labels consistently:
 - `BLOCKED` — the test could not be completed because of a documented environmental or tooling problem.
 - `NOT RUN` — the test has not been performed.
 - `N/A` — the test is explicitly outside the agreed scope, with a written reason.
+- `DIFFERENCE` — used only for supplementary checks (Section 4.4): the implementations behave differently in a documented way that follows from the API's specified semantics. It is not a `FAIL`, and it is never counted as a pass of F01–F10.
 
-Never count `BLOCKED`, `NOT RUN`, or `N/A` as a pass.
+Never count `BLOCKED`, `NOT RUN`, or `N/A` as a pass. Report `DIFFERENCE` separately from passes and failures.
+
+### 4.4 Supplementary checks (outside F01–F10)
+
+The automated runner (`tests/automated/functional.mjs`) also runs four supplementary checks. They do not change the F01–F10 pass counts.
+
+| ID  | Check                                                                                                                                                         | Applies to           |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| X01 | `aria-expanded` matches panel visibility after open, toggle-close, Escape and outside click                                                                   | Baseline only        |
+| X02 | Panel has `role="region"` and `aria-labelledby` resolving to the panel heading                                                                                | Both                 |
+| X03 | Chromium's accessibility tree reports the trigger as expanded while open (read through the Chrome DevTools Protocol; Playwright's `ariaSnapshot()` only sees DOM attributes) | Both, Chromium only  |
+| X04 | After the panel is opened and focus has moved away from the trigger, Escape closes the panel and focus ends on the trigger                                    | Both                 |
+
+**X04 is a documented behavioural difference, not a Native B defect (approved by Trí, 2026-12-08).** Baseline A calls `trigger.focus()` on Escape unconditionally. Native B follows the HTML Standard's "hide a popover" algorithm (step 20, Living Standard as read on 2026-12-08), which refocuses the previously focused element only if focus is inside the popover when it closes. In Chromium 159 on Windows, with focus on `body`, Escape closes the native panel and focus stays on `body`. Baseline A therefore implements one behaviour (`trigger.focus()`, one of its 30 LOC) that Native B does not provide in this edge case. REPORT.md must say so wherever LOC is compared. Behaviour in Firefox and WebKit is pending.
 
 ---
 
@@ -675,7 +692,7 @@ For mixed-purpose files, count only the popover-related implementation code usin
 
 Count logical, non-empty JavaScript code lines in explicitly listed implementation source files. Exclude blank lines and comment-only lines. Use the same counting tool and rules for both versions.
 
-**Measurement command:** `[TO BE COMPLETED AFTER THE MEASUREMENT SCRIPT EXISTS]`
+**Measurement command:** `npm run measure` (working directory: repository root; reads source files only and writes `results/measurements/`). Counting tool: `scripts/lib/count-loc.mjs`, which counts a line when non-whitespace remains after comments are removed (strings, template literals and regex literals are respected).
 
 **Inline JavaScript rule:** Inline event-handler attributes are not allowed. If inline `<script>` code is unavoidable, extract and count only the component implementation code. Apply the same rule to both versions.
 
@@ -687,8 +704,10 @@ Count logical, non-empty JavaScript code lines in explicitly listed implementati
 
 | Implementation | Included source files |          LOC |
 | -------------- | --------------------- | -----------: |
-| Baseline A     | To be recorded        | Not measured |
-| Native B       | To be recorded        | Not measured |
+| Baseline A     | `src/baseline/popover.js` |           30 |
+| Native B       | None (no JavaScript)  |            0 |
+
+These are the values reproduced by both members on 2026-12-08; the authoritative values, commit hash and environment are in `results/measurements/loc.json`. The 100% reduction means only that Native B needs no JavaScript for this component; it is not a runtime, maintainability or quality claim (see the limitation below).
 
 Calculate percentage reduction:
 
@@ -716,21 +735,23 @@ Do not compare raw bytes for one implementation with compressed or minified byte
 **Selected measures:**
 
 - Raw UTF-8 source bytes: Required.
-- Gzip bytes: Optional.
+- Gzip bytes: Optional; measured here with identical settings for both implementations.
 - Minified bytes: Out of scope unless both implementations use the same documented build pipeline.
 
 **Encoding:** UTF-8.
 
-**Tool and version:** `[TO BE COMPLETED]`
+**Tool and version:** Node.js. Raw bytes are the file sizes of the listed UTF-8 source files; gzip uses `node:zlib`. The Node.js and zlib versions are recorded in each result file (`environment`).
 
-**Compression settings:** `[N/A IF GZIP IS NOT MEASURED]`
+**Compression settings:** gzip level 9 through `node:zlib`; each file is compressed separately and the sizes are summed.
 
-**Exact command:** `[TO BE COMPLETED AFTER THE MEASUREMENT SCRIPT EXISTS]`
+**Exact command:** `npm run measure` (the same command as Section 6.1; one run writes `loc.json`, `js-bytes.json` and `summary.json`).
 
 | Implementation |    Raw bytes | Gzip bytes | Minified bytes |
 | -------------- | -----------: | ---------: | -------------: |
-| Baseline A     | Not measured |        N/A |            N/A |
-| Native B       | Not measured |        N/A |            N/A |
+| Baseline A     |          775 |        360 |            N/A |
+| Native B       |            0 |          0 |            N/A |
+
+Native B's zero is a measured value (it loads no JavaScript), not missing data. Minified bytes are not measured (`null` in the JSON). The authoritative values are in `results/measurements/js-bytes.json`.
 
 Use `N/A` for metrics that are not measured. Do not use zero as a substitute for missing data.
 
@@ -764,6 +785,8 @@ Browser compatibility is evaluated by browser/OS configuration and functional te
 
 **Variable metric(s):** None currently defined.
 
+**Decision (approved by Trí, 2026-12-08):** LOC and bytes are static: with unchanged source and commit the spread is 0. `npm run measure` re-reads the files five times as *verification runs*, recorded in the `verification` block of each result file; they are not five independent observations. The five attempts per case of the automated functional test (`results/automated-tests/`) are a separate repeated measurement and must be reported separately from LOC and bytes.
+
 **Runs per implementation for variable metrics:** At least five if variable metrics are introduced.
 
 **Central statistic:** Median.
@@ -776,11 +799,11 @@ Browser compatibility is evaluated by browser/OS configuration and functional te
 
 The repository must provide a documented command for generating the final LOC and byte measurements.
 
-At the time of this specification update, the measurement script and its exact command have not been verified in the remote repository.
+The measurement script exists and has been run. Trí independently reproduced its output on 2026-12-08 (Baseline A 30 LOC, 775 raw bytes, 360 gzip bytes; Native B 0, 0, 0).
 
-**Script path(s):** `[TO BE COMPLETED]`
+**Script path(s):** `scripts/measure.mjs`, `scripts/lib/count-loc.mjs`, `scripts/measure.config.json`
 
-**Measurement command:** `[TO BE COMPLETED]`
+**Measurement command:** `npm run measure`
 
 **Output path(s):** `results/measurements/`
 
@@ -796,6 +819,8 @@ The final measurement documentation must include:
 - How to run browser tests.
 - Which steps remain manual.
 - How to reproduce the results from a clean clone.
+
+**Where these points are documented:** `docs/PHASE2_NOTES.md` (commands and decisions). Prerequisite for the measurement: Node.js 20 or later; `npm install` is needed only for the browser tests. `npm run measure` and `npm run test:functional` write only under `results/` and never modify source files. Manual steps: real-device tests (for example Safari on iOS) use the manual harness. Clean-clone reproduction has not yet been verified.
 
 ---
 
@@ -953,9 +978,11 @@ Use this table during the team review. Each decision needs an owner and a status
 | Byte measures       | Raw UTF-8 bytes required; gzip optional                        | Proposed: agree                                                | Member B | `[PENDING TEAM APPROVAL]` |
 | Browser matrix      | Fixed matrix with exact versions and OS                        | `[FINAL MATRIX]`                                               | Member A | `[OPEN]`                  |
 | Coverage definition | Configurations passing all required tests / frozen matrix size | Proposed: blocked/not-run reported separately, never as passes | Both     | `[PENDING TEAM APPROVAL]` |
-| Repeated runs       | At least five for variable metrics                             | `[AGREE / CHANGE + REASON]`                                    | Both     | `[OPEN]`                  |
+| Repeated runs       | At least five for variable metrics                             | Static LOC and bytes: five verification re-reads, not independent observations (spread 0). Functional tests: five attempts per case, reported separately (Section 6.3) | Both     | `APPROVED 2026-12-08`     |
 | Raw output format   | JSON/CSV plus evidence                                         | `[FINAL FORMAT]`                                               | Member B | `[OPEN]`                  |
 | Test execution      | Manual or automated with documented steps                      | `[DECISION]`                                                   | Both     | `[OPEN]`                  |
+| Shared CSS          | One shared stylesheet; no per-implementation styling           | `src/native/styles.css` shared unchanged; `src/baseline/baseline.css` is a baseline-only equivalence shim, disclosed in REPORT.md | Member B | `APPROVED 2026-12-08`     |
+| Focus restoration (X04) | Escape restores focus to the trigger                       | Reported as a supplementary behavioural difference (`DIFFERENCE`), not as a Native B defect (Section 4.4) | Both     | `APPROVED 2026-12-08`     |
 
 ### Approval
 
@@ -1013,11 +1040,11 @@ This checklist tracks the current project state. A checked item must be supporte
 - [x] LOC inclusion and exclusion principles are documented.
 - [x] Static measurements are distinguished from variable measurements.
 - [x] The repeated-run principle is documented.
-- [ ] Final LOC inclusion/exclusion rules are verified against the actual source files.
-- [ ] JavaScript byte-counting tool and settings are selected.
-- [ ] Measurement scripts and exact commands are implemented and documented.
-- [ ] Raw measurement output format and storage paths are verified.
-- [ ] Baseline and Native measurements have been collected.
+- [x] Final LOC inclusion/exclusion rules are verified against the actual source files.
+- [x] JavaScript byte-counting tool and settings are selected.
+- [x] Measurement scripts and exact commands are implemented and documented.
+- [x] Raw measurement output format and storage paths are verified.
+- [x] Baseline and Native measurements have been collected.
 
 ### Browser testing
 
@@ -1058,7 +1085,7 @@ The current evidence represents Native B testing only. It does not establish a c
 2. Test Safari on macOS or document why this configuration cannot be tested.
 3. Verify and commit both implementation versions.
 4. Complete Baseline A browser testing in the selected configurations.
-5. Implement and validate the LOC and byte measurement process.
+5. ~~Implement and validate the LOC and byte measurement process.~~ Done 2026-12-08 (`npm run measure`; output reproduced by Trí with matching values).
 6. Freeze and approve the final browser matrix.
 7. Perform a clean-clone reproducibility check.
 8. Commit all raw browser-test evidence and record the corresponding repository commit hashes.
@@ -1085,6 +1112,7 @@ Any change to the protocol after approval must be recorded. State whether the ch
 | 2026-12-06 | Trí              | Updated Section 5 with the Native B Edge/Windows 11 result: Edge 158.0.0.0, Popover API supported, and 10/10 functional tests passed. Updated Section 12 to reflect the additional browser-test evidence.                                                                               | Record the second Native B browser configuration tested on Windows 11.                                                           | No recollection required if the approved protocol and test procedure remain unchanged. Baseline A, Firefox, Safari, and final measurement work remain pending. |
 | 2026-12-07 | Trí              | Updated Section 5 with the Native B Firefox/Windows 11 result: Firefox 161.0, Popover API supported, and 10/10 functional tests passed. Updated Section 12 to reflect the additional browser-test evidence.                                                                             | Record the third Native B browser configuration tested on Windows 11, including an independent browser engine.                   | No recollection required if the approved protocol and test procedure remain unchanged. Baseline A, Safari, and final measurement work remain pending.          |
 | 2026-12-07 | Trí              | Updated Section 5 with a partial Native B Safari iOS 17.7.1 test record. Clarified that six cases passed, including F03 documented in NOTES, while F04, F05, F06, and F08 remain unresolved. Updated the interpretation rules to account for the test interface's checkbox limitations. | Record the actual observed test outcomes without treating unchecked cases as automatic failures or ignoring supplementary notes. | Rerun or explicitly classify the four unresolved cases and test Safari on macOS. Baseline A and final measurements remain pending.                             |
+| 2026-12-08 | Huy              | Filled Sections 2.5, 3.1, 3.3, 4.2, 6.1, 6.2, 6.3, 6.4, 10 and 12 for Baseline A and the measurement process. Added the result label `DIFFERENCE` (4.3) and supplementary checks X01–X04 (4.4). Recorded Trí's approval of the shared-CSS shim, the static-metrics treatment, and X04 as a documented difference. | Record Phase 2 (baseline, measurement script, automated tests) and the decisions approved on 2026-12-08 | F01–F10 and the comparison design are unchanged; supplementary checks are reported separately. Earlier Native B browser evidence is unaffected. Re-run `npm run measure` and `npm run test:functional` after any source change. |
 
 ---
 

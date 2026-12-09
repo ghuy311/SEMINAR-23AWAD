@@ -21,6 +21,8 @@ const runs = Number(opt('--runs', 5));
 const browserType = { chromium, firefox, webkit }[browserName];
 if (!browserType) { console.error(`unknown browser: ${browserName}`); process.exit(1); }
 const IMPLS = ['baseline', 'native'];
+// A documented behavioural difference that follows from the API's specified semantics (spec 4.3/4.4).
+class Difference extends Error {}
 const git = (cmd) => { try { return execSync(cmd, { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return null; } };
 
 // ---- tiny static server for the repository -------------------------------
@@ -105,13 +107,18 @@ const CASES = [
     assert.ok(ok, seq.join(' '));
     return seq.join(' ');
   }],
-  ['X04', 'Escape restores focus to trigger even after focus left it (edge case)', async (p) => {
+  ['X04', 'Escape closes and restores focus to trigger after focus left it (supplementary)', async (p, impl) => {
     // F04/F08 pass trivially when the click already put focus on the trigger. Move focus away first.
     await p.click(TRIGGER); await p.evaluate(() => document.activeElement.blur());
     const before = await focusInfo(p);
     await p.keyboard.press('Escape');
-    const obs = `focus before Escape=${before}, panel open after=${await open(p)}, focus after Escape=${await focusInfo(p)}`;
-    assert.equal(await open(p), false, obs); assert.equal(await focusInfo(p), 'trigger', obs);
+    const isOpen = await open(p), after = await focusInfo(p);
+    const obs = `focus before Escape=${before}, panel open after=${isOpen}, focus after Escape=${after}`;
+    assert.equal(isOpen, false, obs); // closing on Escape is required of both implementations
+    if (after !== 'trigger') {
+      if (impl === 'baseline') assert.fail(obs); // baseline (spec 2.3) always calls trigger.focus()
+      throw new Difference(`${obs}. HTML Standard, "hide a popover" step 20: focus is restored only if it is inside the popover when it closes.`);
+    }
     return obs;
   }],
   ['X02', 'Panel role=region and aria-labelledby resolves to heading', async (p) => {
@@ -152,13 +159,13 @@ for (const impl of IMPLS) {
       await page.goto(`${base}/src/${impl}/index.html`);
       let result = 'PASS', observed = '';
       try { observed = await fn(page, impl); if (observed === 'N/A') { result = 'N/A'; observed = 'not applicable to this implementation or browser'; } if (errors.length) { result = 'FAIL'; observed += ` | page errors: ${errors.join('; ')}`; } }
-      catch (e) { result = 'FAIL'; observed = String(e.message).split('\n').slice(0, 3).join(' ').slice(0, 300); }
+      catch (e) { result = e instanceof Difference ? 'DIFFERENCE' : 'FAIL'; observed = String(e.message).split('\n').slice(0, 3).join(' ').slice(0, 300); }
       cases[id] = { title, result, observed };
       await ctx.close();
     }
     attempts.push({ run, cases });
   }
-  const verdict = Object.fromEntries(CASES.map(([id]) => [id, attempts.every((a) => a.cases[id].result === 'PASS') ? 'PASS' : attempts.every((a) => a.cases[id].result === 'N/A') ? 'N/A' : 'FAIL']));
+  const verdict = Object.fromEntries(CASES.map(([id]) => { const v = attempts.map((a) => a.cases[id].result); return [id, v.every((x) => x === v[0]) ? v[0] : 'INCONSISTENT']; }));
   record.implementations[impl] = { verdict, f01_f10_passed: Object.entries(verdict).filter(([k, v]) => k.startsWith('F') && v === 'PASS').length, attempts };
 }
 
@@ -193,9 +200,14 @@ let bad = false;
 for (const impl of IMPLS) {
   const r = record.implementations[impl];
   console.log(`  ${impl.padEnd(9)} F01-F10: ${r.f01_f10_passed}/10 PASS   supplementary: ${['X01', 'X02', 'X03', 'X04'].map((k) => `${k}=${r.verdict[k]}`).join(' ')}`);
-  for (const [id, v] of Object.entries(r.verdict)) if (v === 'FAIL') { const isContract = id.startsWith('F'); if (isContract) bad = true; console.log(`     ${isContract ? 'FAIL' : 'NOTE (supplementary, documented difference)'} ${id}: ${r.attempts.find((a) => a.cases[id].result === 'FAIL').cases[id].observed}`); }
+  for (const [id, v] of Object.entries(r.verdict)) {
+    if (v === 'PASS' || v === 'N/A') continue;
+    const at = r.attempts.find((x) => x.cases[id].result !== 'PASS' && x.cases[id].result !== 'N/A').cases[id];
+    if (v === 'DIFFERENCE') console.log(`     NOTE (documented difference, not a failure) ${id}: ${at.observed}`);
+    else { bad = true; console.log(`     ${v} ${id}: ${at.observed}`); }
+  }
 }
 console.log(`  cross-implementation visual equivalence: ${record.crossImplementation.result}${diffs.length ? '\n     ' + diffs.join('\n     ') : ''}`);
 console.log(`  record: ${path.relative(ROOT, file)}\n`);
-// Exit code 3 only when a contract case F01-F10 fails or the pages are not visually equivalent.
+// Exit code 3 on any FAIL or INCONSISTENT case, or when the pages are not visually equivalent. DIFFERENCE does not fail the run.
 process.exit(bad || diffs.length ? 3 : 0);
