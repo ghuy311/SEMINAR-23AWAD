@@ -1,0 +1,919 @@
+{
+  "schemaVersion": 1,
+  "testType": "automated-playwright-functional",
+  "timestamp": "2026-12-09T04:58:56.219Z",
+  "browser": "chromium",
+  "browserVersion": "159.0.8154.6",
+  "operatingSystem": "Windows_NT 10.0.19045 x64",
+  "tool": "playwright 1.65.2",
+  "node": "v26.13.0",
+  "commit": "ad2f1921eab552fd5dd0774f8c7a314b34b565fe",
+  "commitDirty": false,
+  "viewport": "1280x720",
+  "runs": 5,
+  "implementations": {
+    "baseline": {
+      "verdict": {
+        "F01": "PASS",
+        "F02": "PASS",
+        "F03": "PASS",
+        "F04": "PASS",
+        "F05": "PASS",
+        "F06": "PASS",
+        "F07": "PASS",
+        "F08": "PASS",
+        "F09": "PASS",
+        "F10": "PASS",
+        "X01": "PASS",
+        "X04": "PASS",
+        "X02": "PASS",
+        "X03": "PASS"
+      },
+      "f01_f10_passed": 10,
+      "attempts": [
+        {
+          "run": 1,
+          "cases": {
+            "F01": {
+              "title": "Initial state",
+              "result": "PASS",
+              "observed": "panel not visible after load"
+            },
+            "F02": {
+              "title": "Activate trigger opens",
+              "result": "PASS",
+              "observed": "panel visible after click"
+            },
+            "F03": {
+              "title": "Activate trigger again closes",
+              "result": "PASS",
+              "observed": "panel hidden after second click"
+            },
+            "F04": {
+              "title": "Escape closes; focus to trigger; Escape while closed is a no-op",
+              "result": "PASS",
+              "observed": "closed-Escape no effect; open-Escape hid panel, focus=trigger"
+            },
+            "F05": {
+              "title": "Click outside closes; outside click not prevented",
+              "result": "PASS",
+              "observed": "panel hidden; click reached window with defaultPrevented=false"
+            },
+            "F06": {
+              "title": "Keyboard: Tab to trigger, Enter and Space activate",
+              "result": "PASS",
+              "observed": "Tab reached trigger; Enter opened/closed; Space opened"
+            },
+            "F07": {
+              "title": "Focus stays on trigger after opening",
+              "result": "PASS",
+              "observed": "focus=trigger while open"
+            },
+            "F08": {
+              "title": "Focus on close: Escape and toggle keep/return trigger; outside click does not force it",
+              "result": "PASS",
+              "observed": "after Escape=trigger, after toggle=trigger, after outside click=body"
+            },
+            "F09": {
+              "title": "10 open/close cycles stay consistent",
+              "result": "PASS",
+              "observed": "10/10 cycles consistent, one panel element"
+            },
+            "F10": {
+              "title": "Click and text selection inside panel do not dismiss",
+              "result": "PASS",
+              "observed": "panel stayed open after click and double-click inside"
+            },
+            "X01": {
+              "title": "Baseline only: aria-expanded matches visibility on every path",
+              "result": "PASS",
+              "observed": "load:false/false open:true/true toggle-close:false/false escape-close:false/false outside-close:false/false"
+            },
+            "X04": {
+              "title": "Escape closes and restores focus to trigger after focus left it (supplementary)",
+              "result": "PASS",
+              "observed": "focus before Escape=body, panel open after=false, focus after Escape=trigger"
+            },
+            "X02": {
+              "title": "Panel role=region and aria-labelledby resolves to heading",
+              "result": "PASS",
+              "observed": "role=region, labelledby=popover-title -> \"Popover content\""
+            },
+            "X03": {
+              "title": "Browser accessibility tree exposes expanded state (Chromium only)",
+              "result": "PASS",
+              "observed": "AX expanded closed=false, open=true"
+            }
+          }
+        },
+        {
+          "run": 2,
+          "cases": {
+            "F01": {
+              "title": "Initial state",
+              "result": "PASS",
+              "observed": "panel not visible after load"
+            },
+            "F02": {
+              "title": "Activate trigger opens",
+              "result": "PASS",
+              "observed": "panel visible after click"
+            },
+            "F03": {
+              "title": "Activate trigger again closes",
+              "result": "PASS",
+              "observed": "panel hidden after second click"
+            },
+            "F04": {
+              "title": "Escape closes; focus to trigger; Escape while closed is a no-op",
+              "result": "PASS",
+              "observed": "closed-Escape no effect; open-Escape hid panel, focus=trigger"
+            },
+            "F05": {
+              "title": "Click outside closes; outside click not prevented",
+              "result": "PASS",
+              "observed": "panel hidden; click reached window with defaultPrevented=false"
+            },
+            "F06": {
+              "title": "Keyboard: Tab to trigger, Enter and Space activate",
+              "result": "PASS",
+              "observed": "Tab reached trigger; Enter opened/closed; Space opened"
+            },
+            "F07": {
+              "title": "Focus stays on trigger after opening",
+              "result": "PASS",
+              "observed": "focus=trigger while open"
+            },
+            "F08": {
+              "title": "Focus on close: Escape and toggle keep/return trigger; outside click does not force it",
+              "result": "PASS",
+              "observed": "after Escape=trigger, after toggle=trigger, after outside click=body"
+            },
+            "F09": {
+              "title": "10 open/close cycles stay consistent",
+              "result": "PASS",
+              "observed": "10/10 cycles consistent, one panel element"
+            },
+            "F10": {
+              "title": "Click and text selection inside panel do not dismiss",
+              "result": "PASS",
+              "observed": "panel stayed open after click and double-click inside"
+            },
+            "X01": {
+              "title": "Baseline only: aria-expanded matches visibility on every path",
+              "result": "PASS",
+              "observed": "load:false/false open:true/true toggle-close:false/false escape-close:false/false outside-close:false/false"
+            },
+            "X04": {
+              "title": "Escape closes and restores focus to trigger after focus left it (supplementary)",
+              "result": "PASS",
+              "observed": "focus before Escape=body, panel open after=false, focus after Escape=trigger"
+            },
+            "X02": {
+              "title": "Panel role=region and aria-labelledby resolves to heading",
+              "result": "PASS",
+              "observed": "role=region, labelledby=popover-title -> \"Popover content\""
+            },
+            "X03": {
+              "title": "Browser accessibility tree exposes expanded state (Chromium only)",
+              "result": "PASS",
+              "observed": "AX expanded closed=false, open=true"
+            }
+          }
+        },
+        {
+          "run": 3,
+          "cases": {
+            "F01": {
+              "title": "Initial state",
+              "result": "PASS",
+              "observed": "panel not visible after load"
+            },
+            "F02": {
+              "title": "Activate trigger opens",
+              "result": "PASS",
+              "observed": "panel visible after click"
+            },
+            "F03": {
+              "title": "Activate trigger again closes",
+              "result": "PASS",
+              "observed": "panel hidden after second click"
+            },
+            "F04": {
+              "title": "Escape closes; focus to trigger; Escape while closed is a no-op",
+              "result": "PASS",
+              "observed": "closed-Escape no effect; open-Escape hid panel, focus=trigger"
+            },
+            "F05": {
+              "title": "Click outside closes; outside click not prevented",
+              "result": "PASS",
+              "observed": "panel hidden; click reached window with defaultPrevented=false"
+            },
+            "F06": {
+              "title": "Keyboard: Tab to trigger, Enter and Space activate",
+              "result": "PASS",
+              "observed": "Tab reached trigger; Enter opened/closed; Space opened"
+            },
+            "F07": {
+              "title": "Focus stays on trigger after opening",
+              "result": "PASS",
+              "observed": "focus=trigger while open"
+            },
+            "F08": {
+              "title": "Focus on close: Escape and toggle keep/return trigger; outside click does not force it",
+              "result": "PASS",
+              "observed": "after Escape=trigger, after toggle=trigger, after outside click=body"
+            },
+            "F09": {
+              "title": "10 open/close cycles stay consistent",
+              "result": "PASS",
+              "observed": "10/10 cycles consistent, one panel element"
+            },
+            "F10": {
+              "title": "Click and text selection inside panel do not dismiss",
+              "result": "PASS",
+              "observed": "panel stayed open after click and double-click inside"
+            },
+            "X01": {
+              "title": "Baseline only: aria-expanded matches visibility on every path",
+              "result": "PASS",
+              "observed": "load:false/false open:true/true toggle-close:false/false escape-close:false/false outside-close:false/false"
+            },
+            "X04": {
+              "title": "Escape closes and restores focus to trigger after focus left it (supplementary)",
+              "result": "PASS",
+              "observed": "focus before Escape=body, panel open after=false, focus after Escape=trigger"
+            },
+            "X02": {
+              "title": "Panel role=region and aria-labelledby resolves to heading",
+              "result": "PASS",
+              "observed": "role=region, labelledby=popover-title -> \"Popover content\""
+            },
+            "X03": {
+              "title": "Browser accessibility tree exposes expanded state (Chromium only)",
+              "result": "PASS",
+              "observed": "AX expanded closed=false, open=true"
+            }
+          }
+        },
+        {
+          "run": 4,
+          "cases": {
+            "F01": {
+              "title": "Initial state",
+              "result": "PASS",
+              "observed": "panel not visible after load"
+            },
+            "F02": {
+              "title": "Activate trigger opens",
+              "result": "PASS",
+              "observed": "panel visible after click"
+            },
+            "F03": {
+              "title": "Activate trigger again closes",
+              "result": "PASS",
+              "observed": "panel hidden after second click"
+            },
+            "F04": {
+              "title": "Escape closes; focus to trigger; Escape while closed is a no-op",
+              "result": "PASS",
+              "observed": "closed-Escape no effect; open-Escape hid panel, focus=trigger"
+            },
+            "F05": {
+              "title": "Click outside closes; outside click not prevented",
+              "result": "PASS",
+              "observed": "panel hidden; click reached window with defaultPrevented=false"
+            },
+            "F06": {
+              "title": "Keyboard: Tab to trigger, Enter and Space activate",
+              "result": "PASS",
+              "observed": "Tab reached trigger; Enter opened/closed; Space opened"
+            },
+            "F07": {
+              "title": "Focus stays on trigger after opening",
+              "result": "PASS",
+              "observed": "focus=trigger while open"
+            },
+            "F08": {
+              "title": "Focus on close: Escape and toggle keep/return trigger; outside click does not force it",
+              "result": "PASS",
+              "observed": "after Escape=trigger, after toggle=trigger, after outside click=body"
+            },
+            "F09": {
+              "title": "10 open/close cycles stay consistent",
+              "result": "PASS",
+              "observed": "10/10 cycles consistent, one panel element"
+            },
+            "F10": {
+              "title": "Click and text selection inside panel do not dismiss",
+              "result": "PASS",
+              "observed": "panel stayed open after click and double-click inside"
+            },
+            "X01": {
+              "title": "Baseline only: aria-expanded matches visibility on every path",
+              "result": "PASS",
+              "observed": "load:false/false open:true/true toggle-close:false/false escape-close:false/false outside-close:false/false"
+            },
+            "X04": {
+              "title": "Escape closes and restores focus to trigger after focus left it (supplementary)",
+              "result": "PASS",
+              "observed": "focus before Escape=body, panel open after=false, focus after Escape=trigger"
+            },
+            "X02": {
+              "title": "Panel role=region and aria-labelledby resolves to heading",
+              "result": "PASS",
+              "observed": "role=region, labelledby=popover-title -> \"Popover content\""
+            },
+            "X03": {
+              "title": "Browser accessibility tree exposes expanded state (Chromium only)",
+              "result": "PASS",
+              "observed": "AX expanded closed=false, open=true"
+            }
+          }
+        },
+        {
+          "run": 5,
+          "cases": {
+            "F01": {
+              "title": "Initial state",
+              "result": "PASS",
+              "observed": "panel not visible after load"
+            },
+            "F02": {
+              "title": "Activate trigger opens",
+              "result": "PASS",
+              "observed": "panel visible after click"
+            },
+            "F03": {
+              "title": "Activate trigger again closes",
+              "result": "PASS",
+              "observed": "panel hidden after second click"
+            },
+            "F04": {
+              "title": "Escape closes; focus to trigger; Escape while closed is a no-op",
+              "result": "PASS",
+              "observed": "closed-Escape no effect; open-Escape hid panel, focus=trigger"
+            },
+            "F05": {
+              "title": "Click outside closes; outside click not prevented",
+              "result": "PASS",
+              "observed": "panel hidden; click reached window with defaultPrevented=false"
+            },
+            "F06": {
+              "title": "Keyboard: Tab to trigger, Enter and Space activate",
+              "result": "PASS",
+              "observed": "Tab reached trigger; Enter opened/closed; Space opened"
+            },
+            "F07": {
+              "title": "Focus stays on trigger after opening",
+              "result": "PASS",
+              "observed": "focus=trigger while open"
+            },
+            "F08": {
+              "title": "Focus on close: Escape and toggle keep/return trigger; outside click does not force it",
+              "result": "PASS",
+              "observed": "after Escape=trigger, after toggle=trigger, after outside click=body"
+            },
+            "F09": {
+              "title": "10 open/close cycles stay consistent",
+              "result": "PASS",
+              "observed": "10/10 cycles consistent, one panel element"
+            },
+            "F10": {
+              "title": "Click and text selection inside panel do not dismiss",
+              "result": "PASS",
+              "observed": "panel stayed open after click and double-click inside"
+            },
+            "X01": {
+              "title": "Baseline only: aria-expanded matches visibility on every path",
+              "result": "PASS",
+              "observed": "load:false/false open:true/true toggle-close:false/false escape-close:false/false outside-close:false/false"
+            },
+            "X04": {
+              "title": "Escape closes and restores focus to trigger after focus left it (supplementary)",
+              "result": "PASS",
+              "observed": "focus before Escape=body, panel open after=false, focus after Escape=trigger"
+            },
+            "X02": {
+              "title": "Panel role=region and aria-labelledby resolves to heading",
+              "result": "PASS",
+              "observed": "role=region, labelledby=popover-title -> \"Popover content\""
+            },
+            "X03": {
+              "title": "Browser accessibility tree exposes expanded state (Chromium only)",
+              "result": "PASS",
+              "observed": "AX expanded closed=false, open=true"
+            }
+          }
+        }
+      ]
+    },
+    "native": {
+      "verdict": {
+        "F01": "PASS",
+        "F02": "PASS",
+        "F03": "PASS",
+        "F04": "PASS",
+        "F05": "PASS",
+        "F06": "PASS",
+        "F07": "PASS",
+        "F08": "PASS",
+        "F09": "PASS",
+        "F10": "PASS",
+        "X01": "N/A",
+        "X04": "DIFFERENCE",
+        "X02": "PASS",
+        "X03": "PASS"
+      },
+      "f01_f10_passed": 10,
+      "attempts": [
+        {
+          "run": 1,
+          "cases": {
+            "F01": {
+              "title": "Initial state",
+              "result": "PASS",
+              "observed": "panel not visible after load"
+            },
+            "F02": {
+              "title": "Activate trigger opens",
+              "result": "PASS",
+              "observed": "panel visible after click"
+            },
+            "F03": {
+              "title": "Activate trigger again closes",
+              "result": "PASS",
+              "observed": "panel hidden after second click"
+            },
+            "F04": {
+              "title": "Escape closes; focus to trigger; Escape while closed is a no-op",
+              "result": "PASS",
+              "observed": "closed-Escape no effect; open-Escape hid panel, focus=trigger"
+            },
+            "F05": {
+              "title": "Click outside closes; outside click not prevented",
+              "result": "PASS",
+              "observed": "panel hidden; click reached window with defaultPrevented=false"
+            },
+            "F06": {
+              "title": "Keyboard: Tab to trigger, Enter and Space activate",
+              "result": "PASS",
+              "observed": "Tab reached trigger; Enter opened/closed; Space opened"
+            },
+            "F07": {
+              "title": "Focus stays on trigger after opening",
+              "result": "PASS",
+              "observed": "focus=trigger while open"
+            },
+            "F08": {
+              "title": "Focus on close: Escape and toggle keep/return trigger; outside click does not force it",
+              "result": "PASS",
+              "observed": "after Escape=trigger, after toggle=trigger, after outside click=body"
+            },
+            "F09": {
+              "title": "10 open/close cycles stay consistent",
+              "result": "PASS",
+              "observed": "10/10 cycles consistent, one panel element"
+            },
+            "F10": {
+              "title": "Click and text selection inside panel do not dismiss",
+              "result": "PASS",
+              "observed": "panel stayed open after click and double-click inside"
+            },
+            "X01": {
+              "title": "Baseline only: aria-expanded matches visibility on every path",
+              "result": "N/A",
+              "observed": "not applicable to this implementation or browser"
+            },
+            "X04": {
+              "title": "Escape closes and restores focus to trigger after focus left it (supplementary)",
+              "result": "DIFFERENCE",
+              "observed": "focus before Escape=body, panel open after=false, focus after Escape=body. HTML Standard, \"hide a popover\" step 20: focus is restored only if it is inside the popover when it closes."
+            },
+            "X02": {
+              "title": "Panel role=region and aria-labelledby resolves to heading",
+              "result": "PASS",
+              "observed": "role=region, labelledby=popover-title -> \"Popover content\""
+            },
+            "X03": {
+              "title": "Browser accessibility tree exposes expanded state (Chromium only)",
+              "result": "PASS",
+              "observed": "AX expanded closed=false, open=true"
+            }
+          }
+        },
+        {
+          "run": 2,
+          "cases": {
+            "F01": {
+              "title": "Initial state",
+              "result": "PASS",
+              "observed": "panel not visible after load"
+            },
+            "F02": {
+              "title": "Activate trigger opens",
+              "result": "PASS",
+              "observed": "panel visible after click"
+            },
+            "F03": {
+              "title": "Activate trigger again closes",
+              "result": "PASS",
+              "observed": "panel hidden after second click"
+            },
+            "F04": {
+              "title": "Escape closes; focus to trigger; Escape while closed is a no-op",
+              "result": "PASS",
+              "observed": "closed-Escape no effect; open-Escape hid panel, focus=trigger"
+            },
+            "F05": {
+              "title": "Click outside closes; outside click not prevented",
+              "result": "PASS",
+              "observed": "panel hidden; click reached window with defaultPrevented=false"
+            },
+            "F06": {
+              "title": "Keyboard: Tab to trigger, Enter and Space activate",
+              "result": "PASS",
+              "observed": "Tab reached trigger; Enter opened/closed; Space opened"
+            },
+            "F07": {
+              "title": "Focus stays on trigger after opening",
+              "result": "PASS",
+              "observed": "focus=trigger while open"
+            },
+            "F08": {
+              "title": "Focus on close: Escape and toggle keep/return trigger; outside click does not force it",
+              "result": "PASS",
+              "observed": "after Escape=trigger, after toggle=trigger, after outside click=body"
+            },
+            "F09": {
+              "title": "10 open/close cycles stay consistent",
+              "result": "PASS",
+              "observed": "10/10 cycles consistent, one panel element"
+            },
+            "F10": {
+              "title": "Click and text selection inside panel do not dismiss",
+              "result": "PASS",
+              "observed": "panel stayed open after click and double-click inside"
+            },
+            "X01": {
+              "title": "Baseline only: aria-expanded matches visibility on every path",
+              "result": "N/A",
+              "observed": "not applicable to this implementation or browser"
+            },
+            "X04": {
+              "title": "Escape closes and restores focus to trigger after focus left it (supplementary)",
+              "result": "DIFFERENCE",
+              "observed": "focus before Escape=body, panel open after=false, focus after Escape=body. HTML Standard, \"hide a popover\" step 20: focus is restored only if it is inside the popover when it closes."
+            },
+            "X02": {
+              "title": "Panel role=region and aria-labelledby resolves to heading",
+              "result": "PASS",
+              "observed": "role=region, labelledby=popover-title -> \"Popover content\""
+            },
+            "X03": {
+              "title": "Browser accessibility tree exposes expanded state (Chromium only)",
+              "result": "PASS",
+              "observed": "AX expanded closed=false, open=true"
+            }
+          }
+        },
+        {
+          "run": 3,
+          "cases": {
+            "F01": {
+              "title": "Initial state",
+              "result": "PASS",
+              "observed": "panel not visible after load"
+            },
+            "F02": {
+              "title": "Activate trigger opens",
+              "result": "PASS",
+              "observed": "panel visible after click"
+            },
+            "F03": {
+              "title": "Activate trigger again closes",
+              "result": "PASS",
+              "observed": "panel hidden after second click"
+            },
+            "F04": {
+              "title": "Escape closes; focus to trigger; Escape while closed is a no-op",
+              "result": "PASS",
+              "observed": "closed-Escape no effect; open-Escape hid panel, focus=trigger"
+            },
+            "F05": {
+              "title": "Click outside closes; outside click not prevented",
+              "result": "PASS",
+              "observed": "panel hidden; click reached window with defaultPrevented=false"
+            },
+            "F06": {
+              "title": "Keyboard: Tab to trigger, Enter and Space activate",
+              "result": "PASS",
+              "observed": "Tab reached trigger; Enter opened/closed; Space opened"
+            },
+            "F07": {
+              "title": "Focus stays on trigger after opening",
+              "result": "PASS",
+              "observed": "focus=trigger while open"
+            },
+            "F08": {
+              "title": "Focus on close: Escape and toggle keep/return trigger; outside click does not force it",
+              "result": "PASS",
+              "observed": "after Escape=trigger, after toggle=trigger, after outside click=body"
+            },
+            "F09": {
+              "title": "10 open/close cycles stay consistent",
+              "result": "PASS",
+              "observed": "10/10 cycles consistent, one panel element"
+            },
+            "F10": {
+              "title": "Click and text selection inside panel do not dismiss",
+              "result": "PASS",
+              "observed": "panel stayed open after click and double-click inside"
+            },
+            "X01": {
+              "title": "Baseline only: aria-expanded matches visibility on every path",
+              "result": "N/A",
+              "observed": "not applicable to this implementation or browser"
+            },
+            "X04": {
+              "title": "Escape closes and restores focus to trigger after focus left it (supplementary)",
+              "result": "DIFFERENCE",
+              "observed": "focus before Escape=body, panel open after=false, focus after Escape=body. HTML Standard, \"hide a popover\" step 20: focus is restored only if it is inside the popover when it closes."
+            },
+            "X02": {
+              "title": "Panel role=region and aria-labelledby resolves to heading",
+              "result": "PASS",
+              "observed": "role=region, labelledby=popover-title -> \"Popover content\""
+            },
+            "X03": {
+              "title": "Browser accessibility tree exposes expanded state (Chromium only)",
+              "result": "PASS",
+              "observed": "AX expanded closed=false, open=true"
+            }
+          }
+        },
+        {
+          "run": 4,
+          "cases": {
+            "F01": {
+              "title": "Initial state",
+              "result": "PASS",
+              "observed": "panel not visible after load"
+            },
+            "F02": {
+              "title": "Activate trigger opens",
+              "result": "PASS",
+              "observed": "panel visible after click"
+            },
+            "F03": {
+              "title": "Activate trigger again closes",
+              "result": "PASS",
+              "observed": "panel hidden after second click"
+            },
+            "F04": {
+              "title": "Escape closes; focus to trigger; Escape while closed is a no-op",
+              "result": "PASS",
+              "observed": "closed-Escape no effect; open-Escape hid panel, focus=trigger"
+            },
+            "F05": {
+              "title": "Click outside closes; outside click not prevented",
+              "result": "PASS",
+              "observed": "panel hidden; click reached window with defaultPrevented=false"
+            },
+            "F06": {
+              "title": "Keyboard: Tab to trigger, Enter and Space activate",
+              "result": "PASS",
+              "observed": "Tab reached trigger; Enter opened/closed; Space opened"
+            },
+            "F07": {
+              "title": "Focus stays on trigger after opening",
+              "result": "PASS",
+              "observed": "focus=trigger while open"
+            },
+            "F08": {
+              "title": "Focus on close: Escape and toggle keep/return trigger; outside click does not force it",
+              "result": "PASS",
+              "observed": "after Escape=trigger, after toggle=trigger, after outside click=body"
+            },
+            "F09": {
+              "title": "10 open/close cycles stay consistent",
+              "result": "PASS",
+              "observed": "10/10 cycles consistent, one panel element"
+            },
+            "F10": {
+              "title": "Click and text selection inside panel do not dismiss",
+              "result": "PASS",
+              "observed": "panel stayed open after click and double-click inside"
+            },
+            "X01": {
+              "title": "Baseline only: aria-expanded matches visibility on every path",
+              "result": "N/A",
+              "observed": "not applicable to this implementation or browser"
+            },
+            "X04": {
+              "title": "Escape closes and restores focus to trigger after focus left it (supplementary)",
+              "result": "DIFFERENCE",
+              "observed": "focus before Escape=body, panel open after=false, focus after Escape=body. HTML Standard, \"hide a popover\" step 20: focus is restored only if it is inside the popover when it closes."
+            },
+            "X02": {
+              "title": "Panel role=region and aria-labelledby resolves to heading",
+              "result": "PASS",
+              "observed": "role=region, labelledby=popover-title -> \"Popover content\""
+            },
+            "X03": {
+              "title": "Browser accessibility tree exposes expanded state (Chromium only)",
+              "result": "PASS",
+              "observed": "AX expanded closed=false, open=true"
+            }
+          }
+        },
+        {
+          "run": 5,
+          "cases": {
+            "F01": {
+              "title": "Initial state",
+              "result": "PASS",
+              "observed": "panel not visible after load"
+            },
+            "F02": {
+              "title": "Activate trigger opens",
+              "result": "PASS",
+              "observed": "panel visible after click"
+            },
+            "F03": {
+              "title": "Activate trigger again closes",
+              "result": "PASS",
+              "observed": "panel hidden after second click"
+            },
+            "F04": {
+              "title": "Escape closes; focus to trigger; Escape while closed is a no-op",
+              "result": "PASS",
+              "observed": "closed-Escape no effect; open-Escape hid panel, focus=trigger"
+            },
+            "F05": {
+              "title": "Click outside closes; outside click not prevented",
+              "result": "PASS",
+              "observed": "panel hidden; click reached window with defaultPrevented=false"
+            },
+            "F06": {
+              "title": "Keyboard: Tab to trigger, Enter and Space activate",
+              "result": "PASS",
+              "observed": "Tab reached trigger; Enter opened/closed; Space opened"
+            },
+            "F07": {
+              "title": "Focus stays on trigger after opening",
+              "result": "PASS",
+              "observed": "focus=trigger while open"
+            },
+            "F08": {
+              "title": "Focus on close: Escape and toggle keep/return trigger; outside click does not force it",
+              "result": "PASS",
+              "observed": "after Escape=trigger, after toggle=trigger, after outside click=body"
+            },
+            "F09": {
+              "title": "10 open/close cycles stay consistent",
+              "result": "PASS",
+              "observed": "10/10 cycles consistent, one panel element"
+            },
+            "F10": {
+              "title": "Click and text selection inside panel do not dismiss",
+              "result": "PASS",
+              "observed": "panel stayed open after click and double-click inside"
+            },
+            "X01": {
+              "title": "Baseline only: aria-expanded matches visibility on every path",
+              "result": "N/A",
+              "observed": "not applicable to this implementation or browser"
+            },
+            "X04": {
+              "title": "Escape closes and restores focus to trigger after focus left it (supplementary)",
+              "result": "DIFFERENCE",
+              "observed": "focus before Escape=body, panel open after=false, focus after Escape=body. HTML Standard, \"hide a popover\" step 20: focus is restored only if it is inside the popover when it closes."
+            },
+            "X02": {
+              "title": "Panel role=region and aria-labelledby resolves to heading",
+              "result": "PASS",
+              "observed": "role=region, labelledby=popover-title -> \"Popover content\""
+            },
+            "X03": {
+              "title": "Browser accessibility tree exposes expanded state (Chromium only)",
+              "result": "PASS",
+              "observed": "AX expanded closed=false, open=true"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "crossImplementation": {
+    "check": "open panel and trigger geometry (+-0.5px) and computed styles equal",
+    "result": "PASS",
+    "differences": [],
+    "snapshot": {
+      "baseline": {
+        "trigger": {
+          "rect": [
+            285,
+            330.6875,
+            136.6875,
+            41
+          ],
+          "style": {
+            "position": "static",
+            "top": "auto",
+            "left": "auto",
+            "width": "136.688px",
+            "height": "41px",
+            "padding": "10px 16px",
+            "margin": "0px",
+            "border": "0px none rgb(255, 255, 255)",
+            "borderRadius": "8px",
+            "backgroundColor": "rgb(23, 78, 166)",
+            "color": "rgb(255, 255, 255)",
+            "boxShadow": "none",
+            "overflow": "visible",
+            "fontSize": "16px",
+            "lineHeight": "normal"
+          }
+        },
+        "panel": {
+          "rect": [
+            0,
+            0,
+            360,
+            286.5
+          ],
+          "style": {
+            "position": "fixed",
+            "top": "0px",
+            "left": "0px",
+            "width": "360px",
+            "height": "286.5px",
+            "padding": "20px",
+            "margin": "0px",
+            "border": "1px solid rgb(23, 78, 166)",
+            "borderRadius": "12px",
+            "backgroundColor": "rgb(255, 255, 255)",
+            "color": "rgb(0, 0, 0)",
+            "boxShadow": "rgba(15, 23, 42, 0.18) 0px 16px 48px 0px",
+            "overflow": "auto",
+            "fontSize": "16px",
+            "lineHeight": "normal"
+          }
+        }
+      },
+      "native": {
+        "trigger": {
+          "rect": [
+            285,
+            330.6875,
+            136.6875,
+            41
+          ],
+          "style": {
+            "position": "static",
+            "top": "auto",
+            "left": "auto",
+            "width": "136.688px",
+            "height": "41px",
+            "padding": "10px 16px",
+            "margin": "0px",
+            "border": "0px none rgb(255, 255, 255)",
+            "borderRadius": "8px",
+            "backgroundColor": "rgb(23, 78, 166)",
+            "color": "rgb(255, 255, 255)",
+            "boxShadow": "none",
+            "overflow": "visible",
+            "fontSize": "16px",
+            "lineHeight": "normal"
+          }
+        },
+        "panel": {
+          "rect": [
+            0,
+            0,
+            360,
+            286.5
+          ],
+          "style": {
+            "position": "fixed",
+            "top": "0px",
+            "left": "0px",
+            "width": "360px",
+            "height": "286.5px",
+            "padding": "20px",
+            "margin": "0px",
+            "border": "1px solid rgb(23, 78, 166)",
+            "borderRadius": "12px",
+            "backgroundColor": "rgb(255, 255, 255)",
+            "color": "rgb(0, 0, 0)",
+            "boxShadow": "rgba(15, 23, 42, 0.18) 0px 16px 48px 0px",
+            "overflow": "auto",
+            "fontSize": "16px",
+            "lineHeight": "normal"
+          }
+        }
+      }
+    }
+  }
+}

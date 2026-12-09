@@ -1,0 +1,99 @@
+{
+  "study": "native-popover-vs-js",
+  "commit": "7ace1a746a47cf4c6be4fd9f63298d2ac249382e",
+  "commit_dirty": false,
+  "timestamp": "2026-12-08T10:14:26.628Z",
+  "environment": {
+    "os": "Windows_NT 10.0.19045 x64",
+    "runtime": "node v26.13.0",
+    "gzip": "node:zlib gzip level 9, zlib 1.3.2.1-motley-456ae73"
+  },
+  "rules": "Logical non-empty JavaScript lines in the listed files, comment-only and blank lines excluded; scripts/lib/count-loc.mjs. No inline scripts, no third-party code.",
+  "records": [
+    {
+      "study": "native-popover-vs-js",
+      "commit": "7ace1a746a47cf4c6be4fd9f63298d2ac249382e",
+      "commit_dirty": false,
+      "timestamp": "2026-12-08T10:14:26.628Z",
+      "environment": {
+        "os": "Windows_NT 10.0.19045 x64",
+        "runtime": "node v26.13.0",
+        "gzip": "node:zlib gzip level 9, zlib 1.3.2.1-motley-456ae73"
+      },
+      "implementation": "baseline",
+      "included_files": [
+        {
+          "path": "src/baseline/popover.js",
+          "sha256": "7fe92477e3cce98172ecd6a32824cf75db6a9f9a231c5ceeead3bc5e3f8833b9",
+          "loc": 30
+        }
+      ],
+      "metrics": {
+        "javascript_loc": 30
+      }
+    },
+    {
+      "study": "native-popover-vs-js",
+      "commit": "7ace1a746a47cf4c6be4fd9f63298d2ac249382e",
+      "commit_dirty": false,
+      "timestamp": "2026-12-08T10:14:26.628Z",
+      "environment": {
+        "os": "Windows_NT 10.0.19045 x64",
+        "runtime": "node v26.13.0",
+        "gzip": "node:zlib gzip level 9, zlib 1.3.2.1-motley-456ae73"
+      },
+      "implementation": "native",
+      "included_files": [],
+      "metrics": {
+        "javascript_loc": 0
+      }
+    }
+  ],
+  "verification": {
+    "runs": 5,
+    "all_identical": true,
+    "note": "Static measurement: for fixed source files the result is deterministic. The verification runs re-read the files to confirm reproducibility; they are not independent observations (EXPERIMENT_SPEC.md 6.3), so the spread is 0 by construction.",
+    "per_run": [
+      {
+        "run": 1,
+        "timestamp": "2026-12-08T10:14:26.456Z",
+        "loc": {
+          "baseline": 30,
+          "native": 0
+        }
+      },
+      {
+        "run": 2,
+        "timestamp": "2026-12-08T10:14:26.470Z",
+        "loc": {
+          "baseline": 30,
+          "native": 0
+        }
+      },
+      {
+        "run": 3,
+        "timestamp": "2026-12-08T10:14:26.473Z",
+        "loc": {
+          "baseline": 30,
+          "native": 0
+        }
+      },
+      {
+        "run": 4,
+        "timestamp": "2026-12-08T10:14:26.475Z",
+        "loc": {
+          "baseline": 30,
+          "native": 0
+        }
+      },
+      {
+        "run": 5,
+        "timestamp": "2026-12-08T10:14:26.477Z",
+        "loc": {
+          "baseline": 30,
+          "native": 0
+        }
+      }
+    ]
+  }
+}

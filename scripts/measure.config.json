@@ -1,0 +1,10 @@
+{
+  "study": "native-popover-vs-js",
+  "verificationRuns": 5,
+  "outDir": "results/measurements",
+  "implementations": [
+    { "name": "baseline", "html": "src/baseline/index.html", "javascriptFiles": ["src/baseline/popover.js"], "extraStylesheets": ["src/baseline/baseline.css"] },
+    { "name": "native",   "html": "src/native/index.html",   "javascriptFiles": [],                          "extraStylesheets": [] }
+  ],
+  "fixedContent": { "triggerSelector": "button.trigger", "panelId": "experiment-popover" }
+}

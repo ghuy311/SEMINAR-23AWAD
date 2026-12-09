@@ -1,0 +1,15 @@
+{
+  "name": "seminar-23awad-popover",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "measure": "node scripts/measure.mjs",
+    "test:unit": "node --test tests/unit/count-loc.test.mjs",
+    "test:functional": "node tests/automated/functional.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

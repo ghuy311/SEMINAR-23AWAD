@@ -1,0 +1,15 @@
+/* Visual-equivalence shim for the non-popover baseline.
+   ../native/styles.css is shared unchanged. A [popover] element also receives these
+   user-agent defaults (top layer placement, color, overflow) and the :popover-open border
+   from that file; an ordinary <div hidden> panel does not, so they are restated here.
+   Applies only to non-popover elements, so it cannot affect the native page. */
+.popover-panel:not([popover]) {
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+  overflow: auto;
+  color: CanvasText;
+}
+.popover-panel:not([popover]):not([hidden]) {
+  border-color: #174ea6;
+}
