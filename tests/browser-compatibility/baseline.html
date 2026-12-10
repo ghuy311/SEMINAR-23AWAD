@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JavaScript Baseline — Browser Compatibility Test</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="../../src/baseline/baseline.css"><script src="baseline-compatibility.js" defer></script></head>
+<body><main class="page"><p class="eyebrow">Experiment A · Compatibility test</p><h1>JavaScript baseline test</h1>
+<p>Manual harness for Baseline A. It loads the real <code>src/baseline/popover.js</code>. Execute F01–F10 in each target browser/device and export one JSON record per configuration.</p>
+<section class="card"><h2>Environment</h2><dl><div><dt>User agent</dt><dd id="user-agent">Detecting…</dd></div><div><dt>Popover property</dt><dd id="feature-status">Detecting…</dd></div><div><dt>Timestamp</dt><dd id="test-timestamp">—</dd></div></dl>
+<label>Browser name and exact version<input id="browser-version" placeholder="e.g. Chrome 158.0.0.0"></label>
+<label>OS and device<input id="platform" placeholder="e.g. Windows 11"></label><label>Tester<input id="tester" placeholder="e.g. Huy"></label></section>
+<section class="card"><h2>Test target</h2><button class="trigger" type="button" aria-controls="experiment-popover" aria-expanded="false">Toggle details</button>
+<div id="experiment-popover" class="popover-panel" hidden role="region" aria-labelledby="popover-title"><h3 id="popover-title">Popover content</h3><p>Clicking inside should keep this panel open. It should close when the trigger is activated again, Escape is pressed, or the user clicks outside.</p><p class="inside">Inside-click target: click this text; the popover should stay open.</p></div>
+<button id="outside-target" class="secondary" type="button">Outside-click target</button></section>
+<section class="card"><h2>Manual behavior results</h2><p class="warning">Execute the action and observe the result. Unchecked means not passed or not run.</p>
+<form id="results-form"><fieldset><legend>F01–F10</legend>
+<label class="check"><input type="checkbox" name="F01"> F01 — Initial state: hidden on page load.</label>
+<label class="check"><input type="checkbox" name="F02"> F02 — Activating trigger opens popover.</label>
+<label class="check"><input type="checkbox" name="F03"> F03 — Activating trigger again closes it.</label>
+<label class="check"><input type="checkbox" name="F04"> F04 — Escape while open closes it and returns focus to trigger.</label>
+<label class="check"><input type="checkbox" name="F05"> F05 — Clicking outside closes it.</label>
+<label class="check"><input type="checkbox" name="F06"> F06 — Tab to trigger; Enter and Space activate it.</label>
+<label class="check"><input type="checkbox" name="F07"> F07 — Focus stays on trigger after opening.</label>
+<label class="check"><input type="checkbox" name="F08"> F08 — Focus on close: Escape and toggle leave focus on trigger; outside click does not force it.</label>
+<label class="check"><input type="checkbox" name="F09"> F09 — Ten open/close cycles work consistently.</label>
+<label class="check"><input type="checkbox" name="F10"> F10 — Clicking inside panel does not dismiss it.</label>
+</fieldset><label>Notes / observed deviations<textarea id="notes" rows="5" placeholder="Exact steps, actual result, reproduction notes"></textarea></label>
+<button class="trigger" type="button" id="export-json">Export JSON result</button><button class="secondary" type="reset">Reset checks</button></form><p id="export-status" aria-live="polite"></p></section>
+</main><script src="../../src/baseline/popover.js"></script></body></html>
