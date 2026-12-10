@@ -31,7 +31,7 @@
     const a = document.createElement("a");
     const safe = value => (value || "unknown").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     a.href = url;
-    a.download = `baseline-popover-${safe(result.browserVersion)}-${safe(result.operatingSystemAndDevice)}-${timestamp.replace(/[:.]/g,"-")}.json`;
+    a.download = `baseline-${safe(result.browserVersion)}-${safe(result.operatingSystemAndDevice)}-${timestamp.replace(/[:.]/g,"-")}.json`;
     a.click();
     URL.revokeObjectURL(url);
     document.querySelector("#export-status").textContent =

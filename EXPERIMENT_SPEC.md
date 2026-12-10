@@ -260,7 +260,7 @@ The implementation must provide:
 - Synchronization between the panel visibility and the trigger's `aria-expanded` attribute.
 
 **Implementation status:** Implemented in `src/baseline/` (2026-12-08). `npm run test:functional` runs F01–F10 on both implementations; records are in `results/automated-tests/`.
-Supplementary manual testing on Windows 10 was completed on 2026-12-10. Baseline A passed F01–F10 in Chrome 158, Edge 158, and Firefox 162.0. These are supplementary results and do not replace the frozen Windows 11 configurations in Section 5.1.1. Baseline A has now been validated in all three frozen Windows 11 configurations.
+Baseline A has been manually validated in all three frozen Windows 11 configurations (see Section 5.2).
 
 **Markup and implementation notes:**
 
@@ -648,40 +648,7 @@ The raw JSON export is expected under:
 
 Baseline A has not been tested in this configuration. This is Native B evidence only, not a completed comparison between the two implementations.
 
-### 5.3 Supplementary manual tests — Windows 10
-
-In addition to the frozen browser matrix in Section 5.1.1, supplementary manual tests were conducted on Windows 10 using the same functional test cases F01–F10.
-
-These supplementary results are reported separately and do not replace any configuration in the frozen matrix.
-
-| Implementation | Browser | Browser version | Operating system | Passed | Result |
-|---|---|---|---|---:|---|
-| Baseline A | Google Chrome | 158 | Windows 10 | 10/10 | PASS |
-| Baseline A | Microsoft Edge | 158 | Windows 10 | 10/10 | PASS |
-| Baseline A | Mozilla Firefox | 162.0 | Windows 10 | 10/10 | PASS |
-| Native B | Google Chrome | 158 | Windows 10 | 10/10 | PASS |
-| Native B | Microsoft Edge | 158 | Windows 10 | 10/10 | PASS |
-| Native B | Mozilla Firefox | 162.0 | Windows 10 | 10/10 | PASS |
-
-**Summary:**
-
-- Baseline A: 30/30 functional cases passed.
-- Native B: 30/30 functional cases passed.
-- Combined: 60/60 functional cases passed across six implementation/browser runs.
-- Tester: Huy.
-- Test date: 2026-12-10.
-
-**Evidence and recording note:**
-
-Baseline A does not currently provide an automated JSON export through its own test interface. The Chrome JSON record was manually prepared using the Native B JSON structure as a template; it is not an automatically generated Baseline A test artifact. Edge and Firefox Baseline A outcomes were also recorded from manual observations.
-
-These results represent manual test observations. They must not be described as automated test output.
-
-**Interpretation limitation:**
-
-All six supplementary runs passed F01–F10 on Windows 10. This provides evidence that both implementations satisfy the tested behavior contract in these three browser configurations on this operating system. It does not establish compatibility on other operating systems or replace the frozen Windows 11 and Safari configurations.
-
-### 5.4 Report three separate compatibility concepts
+### 5.3 Report three separate compatibility concepts
 
 The experiment distinguishes:
 
@@ -721,7 +688,7 @@ Do not infer PASS from vague notes. Likewise, do not classify a case as FAIL mer
 
 If aggregate data, checkbox data, and notes cannot be reconciled, classify the configuration as incomplete until the discrepancy is resolved.
 
-### 5.5 Coverage calculation
+### 5.4 Coverage calculation
 
 The denominator is the number of configurations in the frozen browser matrix.
 
@@ -1160,7 +1127,7 @@ This checklist tracks the current project state. A checked item must be supporte
 - [ ] A second team member has independently run the procedure.
 - [ ] Results can be traced to the repository commit, command, environment, and raw files.
 
-**Current readiness decision:** PARTIALLY READY - Both Baseline A and Native B have passed F01–F10 in Chrome 158.0.0.0, Edge 158.0.0.0, and Firefox 161.0 on Windows 11. Supplementary manual testing on Windows 10 has also been completed for both Baseline A and Native B in Chrome 158, Edge 158, and Firefox 162.0, with all six implementation/browser runs passing 10/10 cases. Safari on iOS 17.7.1 remains partially tested, with four unresolved cases (F04, F05, F06, F08). Safari on macOS remains untested. Baseline A has completed functional testing in the three frozen Windows 11 configurations. Final browser-matrix approval and reproducibility checks remain incomplete.
+**Current readiness decision:** PARTIALLY READY - Both Baseline A and Native B have passed F01–F10 in Chrome 158.0.0.0, Edge 158.0.0.0, and Firefox 161.0 on Windows 11. Safari on iOS 17.7.1 remains partially tested, with four unresolved cases (F04, F05, F06, F08). Safari on macOS remains untested. Baseline A has completed functional testing in the three frozen Windows 11 configurations. Final browser-matrix approval and reproducibility checks remain incomplete.
 
 **Outstanding blockers:**
 
@@ -1198,6 +1165,7 @@ Any change to the protocol after approval must be recorded. State whether the ch
 | 2026-12-08 | Huy              | Filled Sections 2.5, 3.1, 3.3, 4.2, 6.1, 6.2, 6.3, 6.4, 10 and 12 for Baseline A and the measurement process. Added the result label `DIFFERENCE` (4.3) and supplementary checks X01–X04 (4.4). Recorded Trí's approval of the shared-CSS shim, the static-metrics treatment, and X04 as a documented difference. | Record Phase 2 (baseline, measurement script, automated tests) and the decisions approved on 2026-12-08 | F01–F10 and the comparison design are unchanged; supplementary checks are reported separately. Earlier Native B browser evidence is unaffected. Re-run `npm run measure` and `npm run test:functional` after any source change. |
 | 2026-12-08 | Huy              | Updated Section 4.4 with the WebKit 27.2 results (F04 and F08) and the click-focus precondition; added the Section 10 decision to keep F04/F08 as observed (option A). No test was changed after seeing results. | Record an unexpected browser-dependent outcome without altering the protocol | F01–F10 definitions and the comparison design are unchanged. Re-run the automated tests so that new records contain `browserBehavior`; keep the earlier WebKit record. |
 | 2026-12-10 | Huy | Added supplementary Windows 10 manual test results and completed Baseline A manual testing in the three frozen Windows 11 configurations: Chrome 158.0.0.0, Edge 158.0.0.0, and Firefox 161.0. All six Windows 10 runs and all three Windows 11 Baseline A runs passed F01–F10. Clarified that Baseline A results were manually recorded and were not automatically exported. | Record the additional compatibility evidence without changing the frozen browser matrix or test protocol. | Safari testing, final browser-matrix approval, and reproducibility checks remain outstanding. |
+| 2026-12-10 | Huy | Removed the supplementary Windows 10 manual test results (former Section 5.3) and the related mentions in Sections 3.1 and 12; renumbered Sections 5.4–5.5 to 5.3–5.4. Windows 10 results are not part of the evidence for this study. | Decision by Trí: the study reports only the frozen browser matrix (Section 5.1.1). | No change to the frozen matrix, F01–F10, or measurements. Windows 10 raw files are not committed. Baseline A on the three Windows 11 configurations still needs raw JSON exports from the Baseline harness. |
 ---
 
 ## 14. Sources and evidence
