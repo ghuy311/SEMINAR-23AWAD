@@ -290,7 +290,7 @@ The agreed implementation approach is:
 
 **Implementation directory:** `src/native/`
 
-**Test page:** `tests/browser-compatibility/`
+**Test pages:** `tests/browser-compatibility/index.html` (Native B manual harness) and `tests/browser-compatibility/baseline.html` (Baseline A manual harness; loads the real `src/baseline/popover.js`)
 
 **Markup and implementation notes:**
 
@@ -399,9 +399,9 @@ For every implementation and browser configuration:
 7. Record browser name, exact version, OS version, test date, and commit hash.
 8. If a test is repeated, record each attempt and the reason for repetition.
 
-**Manual test instructions / script:** `tests/browser-compatibility/index.html` (manual harness)  
+**Manual test instructions / script:** `tests/browser-compatibility/index.html` for Native B and `tests/browser-compatibility/baseline.html` for Baseline A (manual harnesses; serve the repository root, for example `python -m http.server 8000`, and open `http://localhost:8000/tests/browser-compatibility/` plus the page name)  
 **Automated test command, if applicable:** `npm run test:functional` (working directory: repository root; Chromium by default, add `-- --browser firefox` or `-- --browser webkit`; `-- --runs N`, default 5; needs `npm install` and `npx playwright install <browser>`)  
-**Evidence directory:** `results/browser-tests/` (manual harness) and `results/automated-tests/` (automated runner)
+**Evidence directory:** `results/browser-tests/<browser>/<os>/` (manual harnesses; Native files are named `popover-*.json`, Baseline files `baseline-*.json`; both use the same JSON schema and differ in `testType`) and `results/automated-tests/` (automated runner)
 
 ### 4.3 Result vocabulary
 
@@ -461,11 +461,11 @@ The following configurations are included in the current testing plan.
 
 | ID  | Browser         | Platform / OS       | Exact browser version                                                     | Exact OS version                        | Testing status                                         |
 | --- | --------------- | ------------------- | ------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------ |
-| B01 | Google Chrome   | Windows 11          | 158.0.0.0                                                                 | Windows 11 — exact build to be recorded | Native: Tested                                         |
-| B02 | Microsoft Edge  | Windows 11          | 158.0.0.0                                                                 | Windows 11 — exact build to be recorded | Native: Tested                                         |
-| B03 | Mozilla Firefox | Windows 11          | 161.0                                                                     | Windows 11 — exact build to be recorded | Native: Tested                                         |
+| B01 | Google Chrome   | Windows 11          | 158.0.0.0                                                                 | Windows 11 — exact build to be recorded | Native: Tested. Baseline: Tested                       |
+| B02 | Microsoft Edge  | Windows 11          | 158.0.0.0                                                                 | Windows 11 — exact build to be recorded | Native: Tested. Baseline: Tested                       |
+| B03 | Mozilla Firefox | Windows 11          | 161.0                                                                     | Windows 11 — exact build to be recorded | Native: Tested. Baseline: Tested                       |
 | B04 | Safari          | macOS               | To be recorded                                                            | To be recorded                          | Not run / availability to be confirmed                 |
-| B05 | Safari          | iOS 17.7.1 — iPhone | Safari (UA token: Version/17.8; exact browser version field not reported) | iOS 17.7.1                              | Native: Partially tested; result requires verification |
+| B05 | Safari          | iOS 17.7.1 — iPhone | Safari (UA token: Version/17.8; exact browser version field not reported) | iOS 17.7.1                              | Native: Partially tested; result requires verification. Baseline: Not run |
 
 The team must record the exact browser version and operating system version when each test is performed.
 
@@ -483,9 +483,9 @@ The following table records the currently available browser compatibility eviden
 
 | ID                         | API availability | Baseline overall result | Native overall result                  | Non-PASS / unresolved test IDs  | Evidence path                                                                                                   |
 | -------------------------- | ---------------- | ----------------------- | -------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| B01 — Chrome / Windows 11  | Supported        | PASS — 10/10  | PASS — 10/10                           | None                            | `results/browser-tests/chrome/windows-11/`                                                                      |
-| B02 — Edge / Windows 11    | Supported        | PASS — 10/10  | PASS — 10/10                           | None                            | `results/browser-tests/edge/windows-11/`                                                                        |
-| B03 — Firefox / Windows 11 | Supported        | PASS — 10/10  | PASS — 10/10                           | None                            | `results/browser-tests/firefox/windows-11/`                                                                     |
+| B01 — Chrome / Windows 11  | Supported        | PASS — 10/10  | PASS — 10/10                           | None                            | `results/browser-tests/chrome/windows-11/` (`popover-*.json` Native, `baseline-*.json` Baseline)                |
+| B02 — Edge / Windows 11    | Supported        | PASS — 10/10  | PASS — 10/10                           | None                            | `results/browser-tests/edge/windows-11/` (`popover-*.json` Native, `baseline-*.json` Baseline)                  |
+| B03 — Firefox / Windows 11 | Supported        | PASS — 10/10  | PASS — 10/10                           | None                            | `results/browser-tests/firefox/windows-11/` (`popover-*.json` Native, `baseline-*.json` Baseline; Firefox versions differ, see B03 note) |
 | B04 — Safari / macOS       | Unknown          | Not run                 | Not run                                | Not assessed                    | To be collected                                                                                                 |
 | B05 — Safari / iOS 17.7.1  | Supported        | Not run                 | INCOMPLETE — 6/10 passed; 4 unresolved | F04, F05, F06, F08 — unresolved | `results/browser-tests/safari/ios-17-7-1-iphone/popover-safari-ios-17-7-1-iphone-2026-12-07T15-49-35-223Z.json` |
 
@@ -509,17 +509,20 @@ The raw JSON export must be retained without modification under:
 **B01 Baseline A test record:**
 
 - Browser: Google Chrome
-- Browser version: `158.0.0.0`
-- Operating system: Windows 11 22H2
-- Test type: Manual functional testing
+- Browser version: `158.0.0.0` (from the user-agent string; the tester typed only “Chrome” in the version field)
+- Operating system: Windows 11 (build not recorded)
+- Test type: Manual functional testing with `tests/browser-compatibility/baseline.html`
+- Feature detection: Supported
 - Total functional test cases: 10
 - Passed test cases: 10
 - Failed test cases: 0
 - Overall result: PASS
 - Tester: Huy
-- Test timestamp: `2026-12-10T02:00:00Z`
+- Test timestamp: `2026-12-10T11:41:22.227Z`
 
-This result was recorded from manual testing. Baseline A does not provide an automated JSON export. No raw JSON export is available for this run.
+The raw JSON export is retained without modification at:
+
+`results/browser-tests/chrome/windows-11/baseline-chrome-windows-11-2026-12-10T11-41-22-227Z.json`
 
 **Configuration comparison:** Both Baseline A and Native B passed all 10 functional test cases in Chrome on Windows 11. This establishes a completed functional comparison for this configuration.
 
@@ -543,17 +546,20 @@ The raw JSON export must be retained without modification under:
 **B02 Baseline A test record:**
 
 - Browser: Microsoft Edge
-- Browser version: `158.0.0.0`
-- Operating system: Windows 11 22H2
-- Test type: Manual functional testing
+- Browser version: `158.0.0.0` (from the user-agent string `Edg/158.0.0.0`; the tester typed “Edge-158” in the version field)
+- Operating system: Windows 11 (build not recorded)
+- Test type: Manual functional testing with `tests/browser-compatibility/baseline.html`
+- Feature detection: Supported
 - Total functional test cases: 10
 - Passed test cases: 10
 - Failed test cases: 0
 - Overall result: PASS
 - Tester: Huy
-- Test timestamp: `2026-12-10T02:00:00Z`
+- Test timestamp: `2026-12-10T11:42:31.459Z`
 
-This result was recorded from manual testing. Baseline A does not provide an automated JSON export. No raw JSON export is available for this run.
+The raw JSON export is retained without modification at:
+
+`results/browser-tests/edge/windows-11/baseline-edge-158-windows-11-2026-12-10T11-42-31-459Z.json`
 
 **Configuration comparison:** Both Baseline A and Native B passed all 10 functional test cases in Edge on Windows 11. This establishes a completed functional comparison for this configuration.
 
@@ -577,19 +583,22 @@ The raw JSON export must be retained without modification under:
 **B03 Baseline A test record:**
 
 - Browser: Mozilla Firefox
-- Browser version: `161.0`
-- Operating system: Windows 11 22H2
-- Test type: Manual functional testing
+- Browser version: `162.0` (from the user-agent string; the tester typed “Firefox-162” in the version field)
+- Operating system: Windows 11 (build not recorded)
+- Test type: Manual functional testing with `tests/browser-compatibility/baseline.html`
+- Feature detection: Supported
 - Total functional test cases: 10
 - Passed test cases: 10
 - Failed test cases: 0
 - Overall result: PASS
 - Tester: Huy
-- Test timestamp: `2026-12-10T02:00:00Z`
+- Test timestamp: `2026-12-10T11:44:37.196Z`
 
-This result was recorded from manual testing. Baseline A does not provide an automated JSON export. No raw JSON export is available for this run.
+The raw JSON export is retained without modification at:
 
-**Configuration comparison:** Both Baseline A and Native B passed all 10 functional test cases in Firefox on Windows 11. This establishes a completed functional comparison for this configuration.
+`results/browser-tests/firefox/windows-11/baseline-firefox-162-windows-11-2026-12-10T11-44-37-196Z.json`
+
+**Configuration comparison:** Both Baseline A and Native B passed all 10 functional test cases in Firefox on Windows 11. **Version note:** the frozen matrix (Section 5.1.1) lists Firefox 161.0 and the Native B run used 161.0, but the Baseline A run used Firefox 162.0. The two results are therefore not yet from an identical browser version. Until the team retests one implementation on the other's version or formally amends the matrix (with a change-log entry), report B03 as “both implementations passed 10/10 (Native on 161.0, Baseline on 162.0)”.
 
 **B05 native test record:**
 
@@ -1113,7 +1122,9 @@ This checklist tracks the current project state. A checked item must be supporte
 - [x] Safari iOS aggregate passed-case count has been reconciled with the individual checkbox results and NOTES.
 - [ ] Four unresolved Safari iOS cases (F04, F05, F06, F08) have been rerun or assigned explicit statuses.
 - [ ] Safari on macOS has been tested or formally documented as unavailable.
-- [ ] Baseline A has been tested in the selected browser configurations.
+- [x] Baseline A has been tested in the three Windows 11 configurations (B01–B03) and each result has been exported as JSON with the Baseline harness.
+- [ ] Baseline A has been tested in the Safari configurations (B04, B05).
+- [ ] The Firefox version difference in B03 (Native 161.0, Baseline 162.0) has been resolved.
 - [ ] Exact browser and operating system versions have been recorded for all configurations.
 - [ ] The browser matrix has been frozen and approved.
 - [ ] All browser test evidence has been committed to the repository.
@@ -1127,18 +1138,19 @@ This checklist tracks the current project state. A checked item must be supporte
 - [ ] A second team member has independently run the procedure.
 - [ ] Results can be traced to the repository commit, command, environment, and raw files.
 
-**Current readiness decision:** PARTIALLY READY - Both Baseline A and Native B have passed F01–F10 in Chrome 158.0.0.0, Edge 158.0.0.0, and Firefox 161.0 on Windows 11. Safari on iOS 17.7.1 remains partially tested, with four unresolved cases (F04, F05, F06, F08). Safari on macOS remains untested. Baseline A has completed functional testing in the three frozen Windows 11 configurations. Final browser-matrix approval and reproducibility checks remain incomplete.
+**Current readiness decision:** PARTIALLY READY - Both Baseline A and Native B have passed F01–F10 in Chrome 158.0.0.0, Edge 158.0.0.0, and Firefox on Windows 11 (Native B on Firefox 161.0, Baseline A on Firefox 162.0). Safari on iOS 17.7.1 remains partially tested, with four unresolved cases (F04, F05, F06, F08). Safari on macOS remains untested. Baseline A has completed functional testing, with raw JSON exports, in the three frozen Windows 11 configurations (2026-12-10). Final browser-matrix approval and reproducibility checks remain incomplete.
 
 **Outstanding blockers:**
 
 1. Rerun or explicitly classify the four unresolved Safari iOS cases: F04, F05, F06, and F08.
 2. Test Safari on macOS or document why this configuration cannot be tested.
-3. Verify and commit both implementation versions.
-4. Complete Baseline A browser testing in the selected configurations.
+3. ~~Verify and commit both implementation versions.~~ Both are committed on `main`; the cross-review of both implementations is planned for Phase 3.
+4. Baseline A browser testing: Windows 11 (B01–B03) done 2026-12-10; Safari (B04, B05) outstanding.
 5. ~~Implement and validate the LOC and byte measurement process.~~ Done 2026-12-08 (`npm run measure`; output reproduced by Trí with matching values).
 6. Freeze and approve the final browser matrix.
 7. Perform a clean-clone reproducibility check.
 8. Commit all raw browser-test evidence and record the corresponding repository commit hashes.
+9. Resolve the Firefox version difference in B03 (Native 161.0, Baseline 162.0).
 
 **Approved by:** To be completed by both members.
 
@@ -1166,6 +1178,7 @@ Any change to the protocol after approval must be recorded. State whether the ch
 | 2026-12-08 | Huy              | Updated Section 4.4 with the WebKit 27.2 results (F04 and F08) and the click-focus precondition; added the Section 10 decision to keep F04/F08 as observed (option A). No test was changed after seeing results. | Record an unexpected browser-dependent outcome without altering the protocol | F01–F10 definitions and the comparison design are unchanged. Re-run the automated tests so that new records contain `browserBehavior`; keep the earlier WebKit record. |
 | 2026-12-10 | Huy | Added supplementary Windows 10 manual test results and completed Baseline A manual testing in the three frozen Windows 11 configurations: Chrome 158.0.0.0, Edge 158.0.0.0, and Firefox 161.0. All six Windows 10 runs and all three Windows 11 Baseline A runs passed F01–F10. Clarified that Baseline A results were manually recorded and were not automatically exported. | Record the additional compatibility evidence without changing the frozen browser matrix or test protocol. | Safari testing, final browser-matrix approval, and reproducibility checks remain outstanding. |
 | 2026-12-10 | Huy | Removed the supplementary Windows 10 manual test results (former Section 5.3) and the related mentions in Sections 3.1 and 12; renumbered Sections 5.4–5.5 to 5.3–5.4. Windows 10 results are not part of the evidence for this study. | Decision by Trí: the study reports only the frozen browser matrix (Section 5.1.1). | No change to the frozen matrix, F01–F10, or measurements. Windows 10 raw files are not committed. Baseline A on the three Windows 11 configurations still needs raw JSON exports from the Baseline harness. |
+| 2026-12-10 | Huy | Replaced the manually written Baseline A records for B01–B03 (Section 5.2) with records taken from the raw JSON exports of the new Baseline harness (`tests/browser-compatibility/baseline.html`). Removed the earlier timestamp `2026-12-10T02:00:00Z` and the “Windows 11 22H2” label, which are not supported by a raw record. Updated Sections 3.1 (test pages), 4.2, 5.1.1, 5.2 and 12. Noted that the Baseline Firefox run used 162.0 while the frozen matrix and the Native run use 161.0. | Provide raw evidence for Baseline A in the frozen Windows 11 configurations and keep the documents consistent with the repository. | F01–F10 and the frozen matrix are unchanged. B03 needs either a retest on a matching Firefox version or a documented matrix amendment. Safari (B04, B05) remains outstanding. |
 ---
 
 ## 14. Sources and evidence

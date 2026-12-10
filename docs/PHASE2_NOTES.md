@@ -10,6 +10,8 @@ Status: decisions 1-3 were **approved by Trí**; decision 4 (F04/F08 in WebKit, 
 | Re-run the measurement (needs no packages) | `npm run measure` | `results/measurements/loc.json`, `js-bytes.json`, `summary.json` |
 | Automated F01-F10 and supplementary checks on both implementations | `npm install && npx playwright install chromium`, then `npm run test:functional` | `results/automated-tests/functional-<browser>-<version>-<os>-<time>.json` |
 | Unit tests for the LOC counter | `npm run test:unit` | console |
+| Manual Baseline A test with JSON export (serve the repository root with `python -m http.server 8000`) | open `http://localhost:8000/tests/browser-compatibility/baseline.html` | `baseline-<browser>-<os>-<time>.json`, saved by hand under `results/browser-tests/<browser>/<os>/` |
+| Manual Native B test with JSON export | open `http://localhost:8000/tests/browser-compatibility/index.html` | `popover-<browser>-<os>-<time>.json` |
 
 `test:functional` accepts `-- --browser firefox` or `-- --browser webkit` and `-- --runs N` (default 5).
 Neither command modifies source files. The functional command adds a new record on every run; earlier records are kept as evidence (spec 4.2 step 8).
@@ -20,6 +22,7 @@ A run exits with code 3 on any `FAIL` or `INCONSISTENT` case or when the two pag
 - `src/baseline/index.html`, `popover.js`, `baseline.css`: Baseline A, built from the frozen design in spec 2.3. **30 logical JavaScript lines** (after Prettier), one external file, no library, no inline script.
 - `scripts/measure.mjs`, `scripts/lib/count-loc.mjs`, `scripts/measure.config.json`: measurement (spec 6). The config is the JavaScript inventory of spec 3.3.
 - `tests/automated/functional.mjs`: F01-F10 automated, supplementary checks X01-X04, and a visual-equivalence check of the open panel.
+- `tests/browser-compatibility/baseline.html` and `baseline-compatibility.js`: manual harness for Baseline A (same form and JSON schema as Trí's Native harness; `testType` is `manual-baseline-popover-compatibility`). It loads the real `src/baseline/popover.js`, its panel has no focusable content (as in the spec), and it lives under `tests/`, so it is not counted in LOC or bytes.
 - `tests/unit/count-loc.test.mjs`, `package.json`, `.gitignore`, `.gitattributes` (LF line endings so byte counts match on every OS).
 
 ## Result (reproduced independently by Trí)
@@ -72,7 +75,8 @@ Open the panel, move focus to the page body, press Escape.
 
 ## Not done / limits
 
-- Automated runs exist for Playwright's Chromium, Firefox and WebKit on Windows. Real devices and real Safari (iOS, macOS) remain Trí's manual matrix.
+- Automated runs exist for Playwright's Chromium, Firefox and WebKit on Windows (the records report `Windows_NT 10.0.19045` as the operating system of the machine that ran them). Real devices and real Safari (iOS, macOS) remain Trí's manual matrix.
+- Baseline A was tested manually in the three frozen Windows 11 configurations on 2026-12-10 (JSON in `results/browser-tests/*/windows-11/baseline-*.json`). The Firefox run used 162.0 while the frozen matrix and the Native run use 161.0; this is open (spec Section 5.2, B03). Baseline A has not been run on Safari.
 - Spec 7.1 says to explain a static metric in the metadata rather than create artificial repeated records. The `verification` block in each measurement file is labelled as verification only (decision 2). If the team prefers, it can be reduced to a single `all_identical` flag.
 - LOC uses a small tokenizer (strings, template literals and regex literals by heuristic). It was checked against `grep` for `popover.js`; the rule is stated in `scripts/lib/count-loc.mjs`.
 - Section 10 rows "Primary metric", "Secondary metric", "Byte measures", "Browser matrix", "Raw output format" and "Test execution" are still open or pending; they were not part of the decisions above.
