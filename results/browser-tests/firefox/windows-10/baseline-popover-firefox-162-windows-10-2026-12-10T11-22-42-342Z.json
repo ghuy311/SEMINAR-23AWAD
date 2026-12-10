@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "testType": "manual-baseline-popover-compatibility",
+  "timestamp": "2026-12-10T11:22:42.342Z",
+  "browserVersion": "Firefox 162",
+  "operatingSystemAndDevice": "Windows 10",
+  "tester": "Huy",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0",
+  "featureDetection": {
+    "property": "HTMLElement.prototype.popover",
+    "supported": true
+  },
+  "behavior": {
+    "totalCases": 10,
+    "passedCases": 10,
+    "allCasesPassed": true,
+    "cases": {
+      "F01": "pass",
+      "F02": "pass",
+      "F03": "pass",
+      "F04": "pass",
+      "F05": "pass",
+      "F06": "pass",
+      "F07": "pass",
+      "F08": "pass",
+      "F09": "pass",
+      "F10": "pass"
+    }
+  },
+  "notes": null
+}
