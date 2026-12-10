@@ -12,10 +12,10 @@ The experiment focuses on one non-modal informational popover with one trigger a
 
 ## 2. Experiment Overview
 
-| Implementation | Description |
-| --- | --- |
+| Implementation                    | Description                                                                                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Baseline A: JavaScript-controlled | Ordinary HTML plus plain JavaScript (`src/baseline/popover.js`) that manages open/close state, Escape and outside-click dismissal. |
-| Native B: HTML Popover API | Declarative HTML with `popover="auto"` and `popovertarget`; loads no JavaScript. |
+| Native B: HTML Popover API        | Declarative HTML with `popover="auto"` and `popovertarget`; loads no JavaScript.                                                   |
 
 Three measurements are planned:
 
@@ -86,10 +86,10 @@ If `python` is unavailable, use `python3 -m http.server 8000`.
 
 ### 5.3. Open the implementations
 
-| Page | URL |
-| --- | --- |
+| Page                    | URL                                             |
+| ----------------------- | ----------------------------------------------- |
 | Baseline A (JavaScript) | `http://localhost:8000/src/baseline/index.html` |
-| Native B (Popover API) | `http://localhost:8000/src/native/index.html` |
+| Native B (Popover API)  | `http://localhost:8000/src/native/index.html`   |
 
 ## 6. Running the Tests
 
@@ -107,10 +107,10 @@ Add `-- --browser firefox` or `-- --browser webkit` to choose another engine, an
 
 Serve the repository root as in section 5.2, then open the harness for the implementation you are testing:
 
-| Implementation | Harness |
-| --- | --- |
-| Native B | `http://localhost:8000/tests/browser-compatibility/index.html` |
-| Baseline A | `http://localhost:8000/tests/browser-compatibility/baseline.html` |
+| Implementation | Harness                                                           |
+| -------------- | ----------------------------------------------------------------- |
+| Native B       | `http://localhost:8000/tests/browser-compatibility/index.html`    |
+| Baseline A     | `http://localhost:8000/tests/browser-compatibility/baseline.html` |
 
 For each browser and operating system configuration:
 
@@ -141,11 +141,11 @@ The command reads the source files only, re-reads them five times as verificatio
 
 Values in `results/measurements/summary.json`:
 
-| Metric | Baseline A | Native B |
-| --- | ---: | ---: |
-| JavaScript LOC | 30 | 0 |
-| Raw JavaScript bytes (UTF-8) | 775 | 0 |
-| Gzip bytes (level 9) | 360 | 0 |
+| Metric                       | Baseline A | Native B |
+| ---------------------------- | ---------: | -------: |
+| JavaScript LOC               |         30 |        0 |
+| Raw JavaScript bytes (UTF-8) |        775 |        0 |
+| Gzip bytes (level 9)         |        360 |        0 |
 
 Native B's zeros are measured values: its page loads no JavaScript. They describe source-code volume for this component only, not runtime performance, maintainability or quality. The commit hash and environment of each measurement are recorded in the result files.
 
@@ -155,15 +155,40 @@ Re-run the command after any change to a source file and commit the new result f
 
 Manual tests, exported with the harnesses (details and evidence paths in `EXPERIMENT_SPEC.md`, sections 5.1.1 and 5.2):
 
-| ID | Configuration | Native B | Baseline A |
-| --- | --- | --- | --- |
-| B01 | Chrome 158.0.0.0, Windows 11 | PASS, 10/10 | PASS, 10/10 |
-| B02 | Edge 158.0.0.0, Windows 11 | PASS, 10/10 | PASS, 10/10 |
-| B03 | Firefox, Windows 11 | PASS, 10/10 (Firefox 161.0) | PASS, 10/10 (Firefox 162.0) |
-| B04 | Safari, macOS | Not run | Not run |
-| B05 | Safari, iOS 17.7.1, iPhone | Incomplete: 6/10 passed; F04, F05, F06, F08 unresolved | Not run |
+| ID  | Configuration                                       | Native B                                                 | Baseline A                                     |
+| --- | --------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------- |
+| B01 | Chrome 158.0.0.0, Windows 11                        | PASS, 10/10                                              | PASS, 10/10                                    |
+| B02 | Edge 158.0.0.0, Windows 11                          | PASS, 10/10                                              | PASS, 10/10                                    |
+| B03 | Firefox, Windows 11                                 | PASS, 10/10 (Firefox 161.0)                              | PASS, 10/10 (Firefox 162.0)                    |
+| B04 | Safari (UA token: Version/17.8), iOS 17.7.1, iPhone | INCOMPLETE: 6/10 passed; F05 FAIL; F04, F06, F08 NOT RUN | INCOMPLETE: 7/10 passed; F04, F06, F08 NOT RUN |
 
-Open items: the Firefox versions in B03 differ between the two implementations and must be aligned or documented; Safari on macOS and the four unresolved iOS cases are still to be tested. The selected-matrix coverage percentage will be reported only after every configuration has an unambiguous result, and it applies to this matrix only, not to global browser usage.
+Open items: the Firefox versions in B03 differ between the two implementations and must be aligned or explicitly documented. Both implementations have incomplete results on Safari iOS 17.7.1: Native B has one observed failure (F05) and three not-run cases (F04, F06, F08), while Baseline A has three not-run cases (F04, F06, F08). The selected-matrix coverage percentage will be reported only after every configuration has an unambiguous result. It applies only to the selected test matrix, not to global browser usage.
+
+**Safari iOS 17.7.1 — Baseline A manual test record:**
+
+- Browser: Safari
+- User-Agent version token: `Version/17.8`
+- Operating system and device: iOS 17.7.1, iPhone
+- Feature detection: Supported
+- Total functional test cases: 10
+- Passed test cases: 7
+- Not-run test cases: F04, F06, F08
+- Failed test cases: None observed
+- Overall result: INCOMPLETE — 7/10 passed; 3 cases not run
+- Tester: Trí
+- Test timestamp: `2026-12-10T13:15:58.861Z`
+
+The test notes state that F04, F06, and F08 could not be performed
+because no physical keyboard was available to use the Tab, Escape,
+Enter, and Space keys.
+
+The raw JSON export is retained without modification at:
+
+`results/browser-tests/safari/ios-17-7-1-iphone/baseline-safari-ios-17-7-1-iphone-2026-12-10T13-15-58-861Z.json`
+
+The feature-detection result is diagnostic only for Baseline A.
+The JavaScript-controlled implementation does not depend on the
+native Popover API.
 
 Automated runs (Playwright's Chromium 159.0.8154.6, Firefox 159.0 and WebKit 27.2): both implementations pass F01–F10 in Chromium and Firefox. In WebKit, WebKit does not focus a button on click, so Baseline A fails F08, and Native B fails F04 and F08. A supplementary check (X04) also records a documented focus-restoration difference: after Escape, Baseline A returns focus to the trigger even when focus had left it, whereas Native B follows the HTML Standard and does not. This is Playwright's WebKit, not Safari. See `docs/PHASE2_NOTES.md`.
 

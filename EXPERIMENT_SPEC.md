@@ -3,10 +3,10 @@
 > **Project topic:** CSS replacing JavaScript: Anchor Positioning, Popover, Container Style Queries  
 > **Experiment focus:** Native HTML Popover API vs. a JavaScript-controlled popover  
 > **Research question:** _How much JavaScript can the native HTML Popover API eliminate compared with a JavaScript-controlled popover, and what browser coverage trade-off does it introduce?_  
-> **Document status:** Phase 1 protocol proposal — technical design defined; empirical validation in progress; pending team approval
+> **Document status:** Empirical validation in progress — browser matrix amended; results remain partially incomplete; pending final team approval
 > **Team size:** 2 members  
-> **Last updated:** 2026-12-07
-> **Specification version:** 1.1.3
+> **Last updated:** 2026-12-10
+> **Specification version:** 1.1.4
 
 ---
 
@@ -216,15 +216,15 @@ Do not give one version extra functionality. If exact behavioral equivalence is 
 
 Complete these after creating the repository:
 
-| Item                    | Path                           |
-| ----------------------- | ------------------------------ |
-| Baseline A source       | `src/baseline/`                |
-| Native B source         | `src/native/`                  |
+| Item                    | Path                                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Baseline A source       | `src/baseline/`                                                                                                               |
+| Native B source         | `src/native/`                                                                                                                 |
 | Shared CSS/assets       | `src/native/styles.css` (linked unchanged by both pages); `src/baseline/baseline.css` (baseline-only visual-equivalence shim) |
-| Measurement scripts     | `scripts/`                     |
-| Raw measurement results | `results/measurements/`        |
-| Browser test evidence   | `results/browser-tests/`       |
-| Automated test records  | `results/automated-tests/`     |
+| Measurement scripts     | `scripts/`                                                                                                                    |
+| Raw measurement results | `results/measurements/`                                                                                                       |
+| Browser test evidence   | `results/browser-tests/`                                                                                                      |
+| Automated test records  | `results/automated-tests/`                                                                                                    |
 
 ### 2.6 Test environment record
 
@@ -260,7 +260,7 @@ The implementation must provide:
 - Synchronization between the panel visibility and the trigger's `aria-expanded` attribute.
 
 **Implementation status:** Implemented in `src/baseline/` (2026-12-08). `npm run test:functional` runs F01–F10 on both implementations; records are in `results/automated-tests/`.
-Baseline A has been manually validated in all three frozen Windows 11 configurations (see Section 5.2).
+Baseline A has been manually validated in the three Windows 11 configurations (B01–B03) and partially tested on Safari iOS 17.7.1 (B04). The Safari iOS result is incomplete: 7/10 test cases passed, while F04, F06, and F08 were not run because no physical keyboard was available. See Section 5.2 for the raw evidence and detailed outcomes.
 
 **Markup and implementation notes:**
 
@@ -312,12 +312,12 @@ If JavaScript is present, document its purpose and include implementation-specif
 
 The following inventory defines the files that must be reviewed before final measurement.
 
-| Version  | File                           | Purpose                                        | Include in LOC?             | Include in bytes?           | Reason for exclusion               |
-| -------- | ------------------------------ | ---------------------------------------------- | --------------------------- | --------------------------- | ---------------------------------- |
-| Baseline | `src/baseline/popover.js`      | JavaScript-controlled popover behavior         | Yes                         | Yes                         | N/A                                |
-| Native   | None                           | Native B loads no JavaScript file              | N/A (0 lines)               | N/A (0 bytes)               | No JavaScript is loaded; `npm run measure` fails if the page loads any script |
-| Both     | `tests/browser-compatibility/` | Browser compatibility test interface and logic | No                          | No                          | Test code, not implementation code |
-| Both     | `scripts/`                     | Measurement scripts, if present                | No                          | No                          | Measurement tooling                |
+| Version  | File                           | Purpose                                        | Include in LOC? | Include in bytes? | Reason for exclusion                                                          |
+| -------- | ------------------------------ | ---------------------------------------------- | --------------- | ----------------- | ----------------------------------------------------------------------------- |
+| Baseline | `src/baseline/popover.js`      | JavaScript-controlled popover behavior         | Yes             | Yes               | N/A                                                                           |
+| Native   | None                           | Native B loads no JavaScript file              | N/A (0 lines)   | N/A (0 bytes)     | No JavaScript is loaded; `npm run measure` fails if the page loads any script |
+| Both     | `tests/browser-compatibility/` | Browser compatibility test interface and logic | No              | No                | Test code, not implementation code                                            |
+| Both     | `scripts/`                     | Measurement scripts, if present                | No              | No                | Measurement tooling                                                           |
 
 Confirmed on 2026-12-08. The machine-checked inventory is `scripts/measure.config.json`: `npm run measure` fails if a page loads a script that is not listed, contains an inline script or an inline event-handler attribute, or loads a remote script. Stylesheets are not counted; `src/baseline/baseline.css` is a documented baseline-only difference.
 
@@ -420,12 +420,12 @@ Never count `BLOCKED`, `NOT RUN`, or `N/A` as a pass. Report `DIFFERENCE` separa
 
 The automated runner (`tests/automated/functional.mjs`) also runs four supplementary checks. They do not change the F01–F10 pass counts.
 
-| ID  | Check                                                                                                                                                         | Applies to           |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| X01 | `aria-expanded` matches panel visibility after open, toggle-close, Escape and outside click                                                                   | Baseline only        |
-| X02 | Panel has `role="region"` and `aria-labelledby` resolving to the panel heading                                                                                | Both                 |
-| X03 | Chromium's accessibility tree reports the trigger as expanded while open (read through the Chrome DevTools Protocol; Playwright's `ariaSnapshot()` only sees DOM attributes) | Both, Chromium only  |
-| X04 | After the panel is opened and focus has moved away from the trigger, Escape closes the panel and focus ends on the trigger                                    | Both                 |
+| ID  | Check                                                                                                                                                                        | Applies to          |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| X01 | `aria-expanded` matches panel visibility after open, toggle-close, Escape and outside click                                                                                  | Baseline only       |
+| X02 | Panel has `role="region"` and `aria-labelledby` resolving to the panel heading                                                                                               | Both                |
+| X03 | Chromium's accessibility tree reports the trigger as expanded while open (read through the Chrome DevTools Protocol; Playwright's `ariaSnapshot()` only sees DOM attributes) | Both, Chromium only |
+| X04 | After the panel is opened and focus has moved away from the trigger, Escape closes the panel and focus ends on the trigger                                                   | Both                |
 
 **X04 is a documented behavioural difference, not a Native B defect (approved by Trí, earlier decision).** Baseline A calls `trigger.focus()` on Escape unconditionally. Native B follows the HTML Standard's "hide a popover" algorithm (step 20, Living Standard as read on 2026-12-08), which refocuses the previously focused element only if focus is inside the popover when it closes. X04 moves focus away from the trigger before pressing Escape. Observed on Windows with Playwright's browsers (Chromium 159.0.8154.6, Firefox 159.0, WebKit 27.2): Baseline A passes X04; Native B closes the panel but focus stays on `body`, recorded as `DIFFERENCE`. Baseline A therefore implements one behaviour (`trigger.focus()`, one of its 30 LOC) that Native B does not provide in this case. REPORT.md must say so wherever LOC is compared.
 
@@ -457,23 +457,26 @@ The experiment records API availability and functional behavior separately.
 
 ### 5.1.1 Team test matrix
 
-The following configurations are included in the current testing plan.
+The team test matrix was amended on 2026-12-10. The selected matrix contains four configurations.
 
-| ID  | Browser         | Platform / OS       | Exact browser version                                                     | Exact OS version                        | Testing status                                         |
-| --- | --------------- | ------------------- | ------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------ |
-| B01 | Google Chrome   | Windows 11          | 158.0.0.0                                                                 | Windows 11 — exact build to be recorded | Native: Tested. Baseline: Tested                       |
-| B02 | Microsoft Edge  | Windows 11          | 158.0.0.0                                                                 | Windows 11 — exact build to be recorded | Native: Tested. Baseline: Tested                       |
-| B03 | Mozilla Firefox | Windows 11          | 161.0                                                                     | Windows 11 — exact build to be recorded | Native: Tested. Baseline: Tested                       |
-| B04 | Safari          | macOS               | To be recorded                                                            | To be recorded                          | Not run / availability to be confirmed                 |
-| B05 | Safari          | iOS 17.7.1 — iPhone | Safari (UA token: Version/17.8; exact browser version field not reported) | iOS 17.7.1                              | Native: Partially tested; result requires verification. Baseline: Not run |
+| ID  | Browser         | Platform / OS       | Exact browser version                                                     | Exact OS version                      | Testing status                           |
+| --- | --------------- | ------------------- | ------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------- |
+| B01 | Google Chrome   | Windows 11          | 158.0.0.0                                                                 | Windows 11 — exact build not recorded | Native: Tested. Baseline: Tested         |
+| B02 | Microsoft Edge  | Windows 11          | 158.0.0.0                                                                 | Windows 11 — exact build not recorded | Native: Tested. Baseline: Tested         |
+| B03 | Mozilla Firefox | Windows 11          | Native: 161.0; Baseline: 162.0                                            | Windows 11 — exact build not recorded | Both tested; browser-version mismatch    |
+| B04 | Safari          | iOS 17.7.1 — iPhone | Safari (UA token: Version/17.8; exact browser version field not reported) | iOS 17.7.1                            | Native: Incomplete. Baseline: Incomplete |
 
-The team must record the exact browser version and operating system version when each test is performed.
+The team removed Safari on macOS from the selected matrix because neither member had access to macOS test hardware. This is a scope and resource constraint, not evidence that Safari on macOS is incompatible with the Popover API.
 
-Do not infer the Firefox or Edge results from Chrome because browsers may differ in their implementation and behavior.
+The former B05 Safari/iOS configuration is now identified as B04. Existing raw test records retain their original contents and timestamps; only the configuration identifier used in this specification has changed.
+
+The team must record exact browser and operating system versions where the test environment provides them. Do not infer an exact Safari version from the User-Agent token alone.
+
+Do not infer Firefox or Edge results from Chrome because browsers may differ in their implementation and behavior.
 
 If a configuration cannot be tested, record it as `BLOCKED` with a reason. Do not silently remove it from the matrix after observing results.
 
-**B05 version-recording note:**
+**B04 version-recording note:**
 
 The raw test record identifies the browser as Safari and reports `Version/17.8` in the User-Agent string. The operating system and device are recorded as iOS 17.7.1 on iPhone. The exact Safari browser version is not independently reported by the test record.
 
@@ -481,13 +484,12 @@ The raw test record identifies the browser as Safari and reports `Version/17.8` 
 
 The following table records the currently available browser compatibility evidence for both implementations.
 
-| ID                         | API availability | Baseline overall result | Native overall result                  | Non-PASS / unresolved test IDs  | Evidence path                                                                                                   |
-| -------------------------- | ---------------- | ----------------------- | -------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| B01 — Chrome / Windows 11  | Supported        | PASS — 10/10  | PASS — 10/10                           | None                            | `results/browser-tests/chrome/windows-11/` (`popover-*.json` Native, `baseline-*.json` Baseline)                |
-| B02 — Edge / Windows 11    | Supported        | PASS — 10/10  | PASS — 10/10                           | None                            | `results/browser-tests/edge/windows-11/` (`popover-*.json` Native, `baseline-*.json` Baseline)                  |
-| B03 — Firefox / Windows 11 | Supported        | PASS — 10/10  | PASS — 10/10                           | None                            | `results/browser-tests/firefox/windows-11/` (`popover-*.json` Native, `baseline-*.json` Baseline; Firefox versions differ, see B03 note) |
-| B04 — Safari / macOS       | Unknown          | Not run                 | Not run                                | Not assessed                    | To be collected                                                                                                 |
-| B05 — Safari / iOS 17.7.1  | Supported        | Not run                 | INCOMPLETE — 6/10 passed; 4 unresolved | F04, F05, F06, F08 — unresolved | `results/browser-tests/safari/ios-17-7-1-iphone/popover-safari-ios-17-7-1-iphone-2026-12-07T15-49-35-223Z.json` |
+| ID                         | API availability | Baseline overall result             | Native overall result                           | Non-PASS / unresolved test IDs                                             | Evidence path                                     |
+| -------------------------- | ---------------- | ----------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------- |
+| B01 — Chrome / Windows 11  | Supported        | PASS — 10/10                        | PASS — 10/10                                    | None                                                                       | `results/browser-tests/chrome/windows-11/`        |
+| B02 — Edge / Windows 11    | Supported        | PASS — 10/10                        | PASS — 10/10                                    | None                                                                       | `results/browser-tests/edge/windows-11/`          |
+| B03 — Firefox / Windows 11 | Supported        | PASS — 10/10                        | PASS — 10/10                                    | Browser version mismatch: Baseline 162.0, Native 161.0                     | `results/browser-tests/firefox/windows-11/`       |
+| B04 — Safari / iOS 17.7.1  | Supported        | INCOMPLETE — 7/10 passed; 3 not run | INCOMPLETE — 6/10 passed; F05 failed; 3 not run | Baseline: F04, F06, F08 not run. Native: F04, F06, F08 not run; F05 failed | `results/browser-tests/safari/ios-17-7-1-iphone/` |
 
 **B01 Native B test record:**
 
@@ -600,7 +602,7 @@ The raw JSON export is retained without modification at:
 
 **Configuration comparison:** Both Baseline A and Native B passed all 10 functional test cases in Firefox on Windows 11. **Version note:** the frozen matrix (Section 5.1.1) lists Firefox 161.0 and the Native B run used 161.0, but the Baseline A run used Firefox 162.0. The two results are therefore not yet from an identical browser version. Until the team retests one implementation on the other's version or formally amends the matrix (with a change-log entry), report B03 as “both implementations passed 10/10 (Native on 161.0, Baseline on 162.0)”.
 
-**B05 native test record:**
+**B04 native test record:**
 
 - Browser: Safari
 - Browser version field: `Safari`
@@ -618,6 +620,30 @@ The raw JSON export is retained without modification at:
 - Overall result: INCOMPLETE — 6/10 passed; 4 cases remain unresolved
 - Tester: Trí
 - Test timestamp: `2026-12-07T15:49:35.223Z`
+
+**B04 Baseline A test record:**
+
+- Browser: Safari
+- Browser version field: `Safari`
+- User-Agent version token: `Version/17.8`
+- Operating system and device: iOS 17.7.1, iPhone
+- Test type: Manual functional testing with `tests/browser-compatibility/baseline.html`
+- Feature detection: Supported
+- Total functional test cases: 10
+- Passed test cases: 7 (F01, F02, F03, F05, F07, F09, F10)
+- Failed test cases: 0 observed
+- Not-run test cases: F04, F06, F08
+- Overall result: INCOMPLETE — 7/10 passed; 3 cases not run
+- Tester: Trí
+- Test timestamp: `2026-12-10T13:15:58.861Z`
+
+The test notes state that F04, F06, and F08 could not be performed because no physical keyboard was available to use the Tab, Escape, Enter, and Space keys.
+
+The raw JSON export must be retained unchanged under:
+
+`results/browser-tests/safari/ios-17-7-1-iphone/`
+
+**Configuration comparison:** Both implementations have been partially tested on Safari iOS 17.7.1. Baseline A passed seven cases, with three keyboard-dependent cases not run. Native B passed six cases, had one observed failure (F05), and had three cases not run. This is not a completed functional comparison.
 
 **How test outcomes are recorded:**
 
@@ -656,6 +682,19 @@ The raw JSON export is expected under:
 `results/browser-tests/safari/ios-17-7-1-iphone/popover-safari-ios-17-7-1-iphone-2026-12-07T15-49-35-223Z.json`
 
 Baseline A has not been tested in this configuration. This is Native B evidence only, not a completed comparison between the two implementations.
+
+**B04 Baseline A outcome interpretation:**
+
+For the Baseline A Safari iOS 17.7.1 run:
+
+- F01, F02, F03, F05, F07, F09, and F10 were explicitly observed and marked as passed.
+- F04, F06, and F08 were not run because a physical keyboard was unavailable.
+- The NOTES field explicitly identifies the reason for the three untested cases.
+- No observed failure was recorded.
+- The aggregate result is 7 passed cases out of 10.
+- The overall configuration result remains INCOMPLETE.
+
+The three cases must not be counted as PASS or FAIL. The raw JSON export must remain unchanged. The NOTES field provides the explanation for the generic unchecked status exported by the manual harness.
 
 ### 5.3 Report three separate compatibility concepts
 
@@ -697,6 +736,12 @@ Do not infer PASS from vague notes. Likewise, do not classify a case as FAIL mer
 
 If aggregate data, checkbox data, and notes cannot be reconciled, classify the configuration as incomplete until the discrepancy is resolved.
 
+**Baseline A Safari iOS example:**
+
+The latest Baseline A Safari iOS record contains seven explicitly passed test cases and three untested cases. The NOTES field identifies the unavailable physical keyboard as the reason F04, F06, and F08 were not performed. These cases remain unverified and must not be treated as failures or successful tests.
+
+For consistency, the team should distinguish cases that were not attempted from cases that were attempted but could not be completed. When the reason is an environmental or tooling limitation, the team may use `BLOCKED` as defined in Section 4.3, while retaining the original exported JSON and its generic unchecked status. The reported aggregate result must remain incomplete.
+
 ### 5.4 Coverage calculation
 
 The denominator is the number of configurations in the frozen browser matrix.
@@ -708,7 +753,17 @@ Coverage(\%) =
 \times 100
 \]
 
-**Current proposed matrix size:** 5 configurations.
+The denominator is four selected browser configurations for each implementation.
+
+A configuration counts as passing only when all required functional tests (F01–F10) have been completed and passed. `BLOCKED`, `NOT RUN`, `INCOMPLETE`, and any configuration with a required test marked `FAIL` do not count as passing.
+
+The B03 Firefox results require a qualification: Native B was tested on Firefox 161.0, while Baseline A was tested on Firefox 162.0. Although both runs passed 10/10, they were not performed on the same browser version. Report this mismatch explicitly and do not describe B03 as a perfectly matched comparison.
+
+The B04 Safari iOS configuration is incomplete for both implementations. Native B has one observed failure (F05) and three not-run cases. Baseline A has three not-run cases.
+
+The removal of Safari on macOS changes the selected-matrix denominator. It does not establish compatibility or incompatibility on macOS. Coverage percentages must be interpreted only against the amended four-configuration matrix.
+
+**Current selected matrix size:** 4 configurations (B01–B04), following the matrix amendment dated 2026-12-10.
 
 **Treatment of BLOCKED configurations:** Report separately. Do not count as passing configurations.
 
@@ -762,10 +817,10 @@ Count logical, non-empty JavaScript code lines in explicitly listed implementati
 
 **LOC results:**
 
-| Implementation | Included source files |          LOC |
-| -------------- | --------------------- | -----------: |
-| Baseline A     | `src/baseline/popover.js` |           30 |
-| Native B       | None (no JavaScript)  |            0 |
+| Implementation | Included source files     | LOC |
+| -------------- | ------------------------- | --: |
+| Baseline A     | `src/baseline/popover.js` |  30 |
+| Native B       | None (no JavaScript)      |   0 |
 
 These are the values reproduced by both members on 2026-12-08; the authoritative values, commit hash and environment are in `results/measurements/loc.json`. The 100% reduction means only that Native B needs no JavaScript for this component; it is not a runtime, maintainability or quality claim (see the limitation below).
 
@@ -806,10 +861,10 @@ Do not compare raw bytes for one implementation with compressed or minified byte
 
 **Exact command:** `npm run measure` (the same command as Section 6.1; one run writes `loc.json`, `js-bytes.json` and `summary.json`).
 
-| Implementation |    Raw bytes | Gzip bytes | Minified bytes |
-| -------------- | -----------: | ---------: | -------------: |
-| Baseline A     |          775 |        360 |            N/A |
-| Native B       |            0 |          0 |            N/A |
+| Implementation | Raw bytes | Gzip bytes | Minified bytes |
+| -------------- | --------: | ---------: | -------------: |
+| Baseline A     |       775 |        360 |            N/A |
+| Native B       |         0 |          0 |            N/A |
 
 Native B's zero is a measured value (it loads no JavaScript), not missing data. Minified bytes are not measured (`null` in the JSON). The authoritative values are in `results/measurements/js-bytes.json`.
 
@@ -845,7 +900,7 @@ Browser compatibility is evaluated by browser/OS configuration and functional te
 
 **Variable metric(s):** None currently defined.
 
-**Decision (approved by Trí, 2026-12-08):** LOC and bytes are static: with unchanged source and commit the spread is 0. `npm run measure` re-reads the files five times as *verification runs*, recorded in the `verification` block of each result file; they are not five independent observations. The five attempts per case of the automated functional test (`results/automated-tests/`) are a separate repeated measurement and must be reported separately from LOC and bytes.
+**Decision (approved by Trí, 2026-12-08):** LOC and bytes are static: with unchanged source and commit the spread is 0. `npm run measure` re-reads the files five times as _verification runs_, recorded in the `verification` block of each result file; they are not five independent observations. The five attempts per case of the automated functional test (`results/automated-tests/`) are a separate repeated measurement and must be reported separately from LOC and bytes.
 
 **Runs per implementation for variable metrics:** At least five if variable metrics are introduced.
 
@@ -1024,26 +1079,26 @@ Review these threats before testing and update the table with any additional iss
 
 Use this table during the team review. Each decision needs an owner and a status. The values below are proposed defaults, not evidence of team approval.
 
-| Decision            | Proposed default                                               | Team decision / rationale                                      | Owner    | Status                    |
-| ------------------- | -------------------------------------------------------------- | -------------------------------------------------------------- | -------- | ------------------------- |
-| Native popover mode | `popover="auto"`                                               | Proposed: one non-modal informational panel                    | Both     | `[PENDING TEAM APPROVAL]` |
-| Native activation   | Declarative `popovertarget`                                    | Proposed: no imperative open/close methods                     | Member A | `[PENDING TEAM APPROVAL]` |
-| Baseline complexity | Plain JavaScript; one trigger and one panel; no library        | Proposed: `hidden` state + document click + Escape             | Member B | `[PENDING TEAM APPROVAL]` |
-| Trigger toggling    | Second activation closes the panel                             | Proposed: agree                                                | Both     | `[PENDING TEAM APPROVAL]` |
-| Outside click       | Click outside trigger and panel closes                         | Proposed: agree                                                | Both     | `[PENDING TEAM APPROVAL]` |
-| Escape behavior     | Escape closes; focus returns to trigger                        | Proposed: agree                                                | Both     | `[PENDING TEAM APPROVAL]` |
-| Focus behavior      | Focus stays on trigger on open; Escape restores focus          | Proposed: agree                                                | Both     | `[PENDING TEAM APPROVAL]` |
-| Primary metric      | Implementation JavaScript LOC                                  | `[AGREE / CHANGE + REASON]`                                    | Both     | `[OPEN]`                  |
-| Secondary metric    | JavaScript bytes                                               | `[AGREE / CHANGE + REASON]`                                    | Both     | `[OPEN]`                  |
-| Byte measures       | Raw UTF-8 bytes required; gzip optional                        | Proposed: agree                                                | Member B | `[PENDING TEAM APPROVAL]` |
-| Browser matrix      | Fixed matrix with exact versions and OS                        | `[FINAL MATRIX]`                                               | Member A | `[OPEN]`                  |
-| Coverage definition | Configurations passing all required tests / frozen matrix size | Proposed: blocked/not-run reported separately, never as passes | Both     | `[PENDING TEAM APPROVAL]` |
-| Repeated runs       | At least five for variable metrics                             | Static LOC and bytes: five verification re-reads, not independent observations (spread 0). Functional tests: five attempts per case, reported separately (Section 6.3) | Both     | `APPROVED 2026-12-08`     |
-| Raw output format   | JSON/CSV plus evidence                                         | `[FINAL FORMAT]`                                               | Member B | `[OPEN]`                  |
-| Test execution      | Manual or automated with documented steps                      | `[DECISION]`                                                   | Both     | `[OPEN]`                  |
-| Shared CSS          | One shared stylesheet; no per-implementation styling           | `src/native/styles.css` shared unchanged; `src/baseline/baseline.css` is a baseline-only equivalence shim, disclosed in REPORT.md | Member B | `APPROVED 2026-12-08`     |
-| Focus restoration (X04) | Escape restores focus to the trigger                       | Reported as a supplementary behavioural difference (`DIFFERENCE`), not as a Native B defect (Section 4.4) | Both     | `APPROVED 2026-12-08`     |
-| F04/F08 where a click does not focus a button | Contract cases F04 and F08 as written | Option A: tests unchanged; failures stay `FAIL` and are explained by the browser's click-focus behaviour (Section 4.4); no keyboard-path variants added | Both     | `DECIDED 2026-12-08 (Huy); Trí to confirm` |
+| Decision                                      | Proposed default                                               | Team decision / rationale                                                                                                                                              | Owner    | Status                                     |
+| --------------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------ |
+| Native popover mode                           | `popover="auto"`                                               | Proposed: one non-modal informational panel                                                                                                                            | Both     | `[PENDING TEAM APPROVAL]`                  |
+| Native activation                             | Declarative `popovertarget`                                    | Proposed: no imperative open/close methods                                                                                                                             | Member A | `[PENDING TEAM APPROVAL]`                  |
+| Baseline complexity                           | Plain JavaScript; one trigger and one panel; no library        | Proposed: `hidden` state + document click + Escape                                                                                                                     | Member B | `[PENDING TEAM APPROVAL]`                  |
+| Trigger toggling                              | Second activation closes the panel                             | Proposed: agree                                                                                                                                                        | Both     | `[PENDING TEAM APPROVAL]`                  |
+| Outside click                                 | Click outside trigger and panel closes                         | Proposed: agree                                                                                                                                                        | Both     | `[PENDING TEAM APPROVAL]`                  |
+| Escape behavior                               | Escape closes; focus returns to trigger                        | Proposed: agree                                                                                                                                                        | Both     | `[PENDING TEAM APPROVAL]`                  |
+| Focus behavior                                | Focus stays on trigger on open; Escape restores focus          | Proposed: agree                                                                                                                                                        | Both     | `[PENDING TEAM APPROVAL]`                  |
+| Primary metric                                | Implementation JavaScript LOC                                  | `[AGREE / CHANGE + REASON]`                                                                                                                                            | Both     | `[OPEN]`                                   |
+| Secondary metric                              | JavaScript bytes                                               | `[AGREE / CHANGE + REASON]`                                                                                                                                            | Both     | `[OPEN]`                                   |
+| Byte measures                                 | Raw UTF-8 bytes required; gzip optional                        | Proposed: agree                                                                                                                                                        | Member B | `[PENDING TEAM APPROVAL]`                  |
+| Browser matrix                                | Fixed matrix with exact versions and OS                        | `[FINAL MATRIX]`                                                                                                                                                       | Member A | `[OPEN]`                                   |
+| Coverage definition                           | Configurations passing all required tests / frozen matrix size | Proposed: blocked/not-run reported separately, never as passes                                                                                                         | Both     | `[PENDING TEAM APPROVAL]`                  |
+| Repeated runs                                 | At least five for variable metrics                             | Static LOC and bytes: five verification re-reads, not independent observations (spread 0). Functional tests: five attempts per case, reported separately (Section 6.3) | Both     | `APPROVED 2026-12-08`                      |
+| Raw output format                             | JSON/CSV plus evidence                                         | `[FINAL FORMAT]`                                                                                                                                                       | Member B | `[OPEN]`                                   |
+| Test execution                                | Manual or automated with documented steps                      | `[DECISION]`                                                                                                                                                           | Both     | `[OPEN]`                                   |
+| Shared CSS                                    | One shared stylesheet; no per-implementation styling           | `src/native/styles.css` shared unchanged; `src/baseline/baseline.css` is a baseline-only equivalence shim, disclosed in REPORT.md                                      | Member B | `APPROVED 2026-12-08`                      |
+| Focus restoration (X04)                       | Escape restores focus to the trigger                           | Reported as a supplementary behavioural difference (`DIFFERENCE`), not as a Native B defect (Section 4.4)                                                              | Both     | `APPROVED 2026-12-08`                      |
+| F04/F08 where a click does not focus a button | Contract cases F04 and F08 as written                          | Option A: tests unchanged; failures stay `FAIL` and are explained by the browser's click-focus behaviour (Section 4.4); no keyboard-path variants added                | Both     | `DECIDED 2026-12-08 (Huy); Trí to confirm` |
 
 ### Approval
 
@@ -1120,10 +1175,12 @@ This checklist tracks the current project state. A checked item must be supporte
 - [x] Safari on iOS 17.7.1 has received a partial Native B test.
 - [x] The Safari iOS Native B test result has been exported as JSON.
 - [x] Safari iOS aggregate passed-case count has been reconciled with the individual checkbox results and NOTES.
-- [ ] Four unresolved Safari iOS cases (F04, F05, F06, F08) have been rerun or assigned explicit statuses.
-- [ ] Safari on macOS has been tested or formally documented as unavailable.
+- [x] Native B Safari iOS unresolved cases have been reconciled with the latest raw result and NOTES.
+- [x] Baseline A Safari iOS outcomes have been recorded: seven PASS and three NOT RUN.
+- [ ] Keyboard-dependent Safari iOS cases have been tested or formally accepted as blocked/not run with documented limitations.
 - [x] Baseline A has been tested in the three Windows 11 configurations (B01–B03) and each result has been exported as JSON with the Baseline harness.
-- [ ] Baseline A has been tested in the Safari configurations (B04, B05).
+- [x] Baseline A has received a partial Safari iOS 17.7.1 test (B04), with raw JSON evidence.
+- [ ] Baseline A has completed all required tests in Safari iOS 17.7.1 (B04).
 - [ ] The Firefox version difference in B03 (Native 161.0, Baseline 162.0) has been resolved.
 - [ ] Exact browser and operating system versions have been recorded for all configurations.
 - [ ] The browser matrix has been frozen and approved.
@@ -1138,19 +1195,18 @@ This checklist tracks the current project state. A checked item must be supporte
 - [ ] A second team member has independently run the procedure.
 - [ ] Results can be traced to the repository commit, command, environment, and raw files.
 
-**Current readiness decision:** PARTIALLY READY - Both Baseline A and Native B have passed F01–F10 in Chrome 158.0.0.0, Edge 158.0.0.0, and Firefox on Windows 11 (Native B on Firefox 161.0, Baseline A on Firefox 162.0). Safari on iOS 17.7.1 remains partially tested, with four unresolved cases (F04, F05, F06, F08). Safari on macOS remains untested. Baseline A has completed functional testing, with raw JSON exports, in the three frozen Windows 11 configurations (2026-12-10). Final browser-matrix approval and reproducibility checks remain incomplete.
+**Current readiness decision:** PARTIALLY READY — Both Baseline A and Native B passed F01–F10 in Chrome 158.0.0.0 and Edge 158.0.0.0 on Windows 11. Both also passed 10/10 in Firefox on Windows 11, but the browser versions differ (Native B: 161.0; Baseline A: 162.0). Safari iOS 17.7.1 (B04) remains incomplete for both implementations. Native B passed 6/10, failed F05, and did not run F04, F06, or F08. Baseline A passed 7/10 and did not run F04, F06, or F08 because no physical keyboard was available. Safari on macOS is excluded from the selected matrix due to unavailable test hardware; no compatibility conclusion is made for that configuration. Final matrix approval, Safari iOS completion or formal limitation acceptance, Firefox version alignment, and clean-clone reproducibility checks remain outstanding.
 
 **Outstanding blockers:**
 
-1. Rerun or explicitly classify the four unresolved Safari iOS cases: F04, F05, F06, and F08.
-2. Test Safari on macOS or document why this configuration cannot be tested.
-3. ~~Verify and commit both implementation versions.~~ Both are committed on `main`; the cross-review of both implementations is planned for Phase 3.
-4. Baseline A browser testing: Windows 11 (B01–B03) done 2026-12-10; Safari (B04, B05) outstanding.
-5. ~~Implement and validate the LOC and byte measurement process.~~ Done 2026-12-08 (`npm run measure`; output reproduced by Trí with matching values).
-6. Freeze and approve the final browser matrix.
-7. Perform a clean-clone reproducibility check.
-8. Commit all raw browser-test evidence and record the corresponding repository commit hashes.
-9. Resolve the Firefox version difference in B03 (Native 161.0, Baseline 162.0).
+1. Complete or formally classify the remaining Safari iOS cases for both implementations. Native B has an observed F05 failure and three not-run cases; Baseline A has three not-run cases (F04, F06, F08).
+2. Verify and commit both implementation versions.~~ Both are committed on `main`; the cross-review of both implementations is planned for Phase 3.
+3. Baseline A browser testing: Windows 11 (B01–B03) completed; Safari iOS (B04) partially tested.
+4. Implement and validate the LOC and byte measurement process.~~ Done 2026-12-08 (`npm run measure`; output reproduced by Trí with matching values).
+5. Freeze and approve the final browser matrix.
+6. Perform a clean-clone reproducibility check.
+7. Commit all raw browser-test evidence and record the corresponding repository commit hashes.
+8. Resolve the Firefox version difference in B03 (Native 161.0, Baseline 162.0).
 
 **Approved by:** To be completed by both members.
 
@@ -1162,23 +1218,26 @@ This checklist tracks the current project state. A checked item must be supporte
 
 Any change to the protocol after approval must be recorded. State whether the change affects comparability and whether earlier measurements need to be repeated.
 
-| Date       | Author           | Change                                                                                                                                                                                                                                                                                  | Reason                                                                                                                           | Impact / data to recollect                                                                                                                                     |
-| ---------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| YYYY-MM-DD | Team             | Initial draft                                                                                                                                                                                                                                                                           | Created for team review                                                                                                          | No data collected                                                                                                                                              |
-| 2026-12-02 | Phase 1 revision | Version 1.1.0 — defined API scope, behavior contract, JavaScript baseline, compatibility references, and measurement rules                                                                                                                                                              | Prepare protocol for team review before implementation                                                                           | No empirical results added                                                                                                                                     |
-| 2026-12-04 | Trí              | Updated Section 3 with the current implementation directory plan and clarified the JavaScript inventory requirements                                                                                                                                                                    | Reflect the current native implementation and browser test setup                                                                 | Verify actual source paths and JavaScript files before final measurement                                                                                       |
-| 2026-12-04 | Trí              | Updated Section 5 with the first recorded Native B Chrome/Windows 11 result: Chrome 158.0.0.0, feature detection supported, 10/10 functional tests passed                                                                                                                               | Preserve the first browser compatibility evidence                                                                                | No recollection required for the recorded Chrome run; Firefox, Edge, and remaining configurations are still pending                                            |
-| 2026-12-04 | Trí              | Updated Section 6 to distinguish static LOC/byte measurements from variable measurements and clarified that no measurement command or result should be reported before verification                                                                                                     | Improve measurement validity and prevent fabricated or non-reproducible results                                                  | LOC and byte measurements remain pending                                                                                                                       |
-| 2026-12-04 | Trí              | Updated Section 12 to reflect the actual project readiness status and outstanding work                                                                                                                                                                                                  | Track completed and incomplete tasks transparently                                                                               | Complete the remaining checklist items before final data collection                                                                                            |
-| YYYY-MM-DD | [NAME]           | [FUTURE CHANGE]                                                                                                                                                                                                                                                                         | [REASON]                                                                                                                         | [IMPACT / DATA TO RECOLLECT]                                                                                                                                   |
-| 2026-12-06 | Trí              | Updated Section 5 with the Native B Edge/Windows 11 result: Edge 158.0.0.0, Popover API supported, and 10/10 functional tests passed. Updated Section 12 to reflect the additional browser-test evidence.                                                                               | Record the second Native B browser configuration tested on Windows 11.                                                           | No recollection required if the approved protocol and test procedure remain unchanged. Baseline A, Firefox, Safari, and final measurement work remain pending. |
-| 2026-12-07 | Trí              | Updated Section 5 with the Native B Firefox/Windows 11 result: Firefox 161.0, Popover API supported, and 10/10 functional tests passed. Updated Section 12 to reflect the additional browser-test evidence.                                                                             | RecWord the third Native B browser configuration tested on Windows 11, including an independent browser engine.                   | No recollection required if the approved protocol and test procedure remain unchanged. Baseline A, Safari, and final measurement work remain pending.          |
-| 2026-12-07 | Trí              | Updated Section 5 with a partial Native B Safari iOS 17.7.1 test record. Clarified that six cases passed, including F03 documented in NOTES, while F04, F05, F06, and F08 remain unresolved. Updated the interpretation rules to account for the test interface's checkbox limitations. | Record the actual observed test outcomes without treating unchecked cases as automatic failures or ignoring supplementary notes. | Rerun or explicitly classify the four unresolved cases and test Safari on macOS. Baseline A and final measurements remain pending.                             |
-| 2026-12-08 | Huy              | Filled Sections 2.5, 3.1, 3.3, 4.2, 6.1, 6.2, 6.3, 6.4, 10 and 12 for Baseline A and the measurement process. Added the result label `DIFFERENCE` (4.3) and supplementary checks X01–X04 (4.4). Recorded Trí's approval of the shared-CSS shim, the static-metrics treatment, and X04 as a documented difference. | Record Phase 2 (baseline, measurement script, automated tests) and the decisions approved on 2026-12-08 | F01–F10 and the comparison design are unchanged; supplementary checks are reported separately. Earlier Native B browser evidence is unaffected. Re-run `npm run measure` and `npm run test:functional` after any source change. |
-| 2026-12-08 | Huy              | Updated Section 4.4 with the WebKit 27.2 results (F04 and F08) and the click-focus precondition; added the Section 10 decision to keep F04/F08 as observed (option A). No test was changed after seeing results. | Record an unexpected browser-dependent outcome without altering the protocol | F01–F10 definitions and the comparison design are unchanged. Re-run the automated tests so that new records contain `browserBehavior`; keep the earlier WebKit record. |
-| 2026-12-10 | Huy | Added supplementary Windows 10 manual test results and completed Baseline A manual testing in the three frozen Windows 11 configurations: Chrome 158.0.0.0, Edge 158.0.0.0, and Firefox 161.0. All six Windows 10 runs and all three Windows 11 Baseline A runs passed F01–F10. Clarified that Baseline A results were manually recorded and were not automatically exported. | Record the additional compatibility evidence without changing the frozen browser matrix or test protocol. | Safari testing, final browser-matrix approval, and reproducibility checks remain outstanding. |
-| 2026-12-10 | Huy | Removed the supplementary Windows 10 manual test results (former Section 5.3) and the related mentions in Sections 3.1 and 12; renumbered Sections 5.4–5.5 to 5.3–5.4. Windows 10 results are not part of the evidence for this study. | Decision by Trí: the study reports only the frozen browser matrix (Section 5.1.1). | No change to the frozen matrix, F01–F10, or measurements. Windows 10 raw files are not committed. Baseline A on the three Windows 11 configurations still needs raw JSON exports from the Baseline harness. |
-| 2026-12-10 | Huy | Replaced the manually written Baseline A records for B01–B03 (Section 5.2) with records taken from the raw JSON exports of the new Baseline harness (`tests/browser-compatibility/baseline.html`). Removed the earlier timestamp `2026-12-10T02:00:00Z` and the “Windows 11 22H2” label, which are not supported by a raw record. Updated Sections 3.1 (test pages), 4.2, 5.1.1, 5.2 and 12. Noted that the Baseline Firefox run used 162.0 while the frozen matrix and the Native run use 161.0. | Provide raw evidence for Baseline A in the frozen Windows 11 configurations and keep the documents consistent with the repository. | F01–F10 and the frozen matrix are unchanged. B03 needs either a retest on a matching Firefox version or a documented matrix amendment. Safari (B04, B05) remains outstanding. |
+| Date       | Author           | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Reason                                                                                                                             | Impact / data to recollect                                                                                                                                                                                                                                                                                                                  |
+| ---------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| YYYY-MM-DD | Team             | Initial draft                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Created for team review                                                                                                            | No data collected                                                                                                                                                                                                                                                                                                                           |
+| 2026-12-02 | Phase 1 revision | Version 1.1.0 — defined API scope, behavior contract, JavaScript baseline, compatibility references, and measurement rules                                                                                                                                                                                                                                                                                                                                                                        | Prepare protocol for team review before implementation                                                                             | No empirical results added                                                                                                                                                                                                                                                                                                                  |
+| 2026-12-04 | Trí              | Updated Section 3 with the current implementation directory plan and clarified the JavaScript inventory requirements                                                                                                                                                                                                                                                                                                                                                                              | Reflect the current native implementation and browser test setup                                                                   | Verify actual source paths and JavaScript files before final measurement                                                                                                                                                                                                                                                                    |
+| 2026-12-04 | Trí              | Updated Section 5 with the first recorded Native B Chrome/Windows 11 result: Chrome 158.0.0.0, feature detection supported, 10/10 functional tests passed                                                                                                                                                                                                                                                                                                                                         | Preserve the first browser compatibility evidence                                                                                  | No recollection required for the recorded Chrome run; Firefox, Edge, and remaining configurations are still pending                                                                                                                                                                                                                         |
+| 2026-12-04 | Trí              | Updated Section 6 to distinguish static LOC/byte measurements from variable measurements and clarified that no measurement command or result should be reported before verification                                                                                                                                                                                                                                                                                                               | Improve measurement validity and prevent fabricated or non-reproducible results                                                    | LOC and byte measurements remain pending                                                                                                                                                                                                                                                                                                    |
+| 2026-12-04 | Trí              | Updated Section 12 to reflect the actual project readiness status and outstanding work                                                                                                                                                                                                                                                                                                                                                                                                            | Track completed and incomplete tasks transparently                                                                                 | Complete the remaining checklist items before final data collection                                                                                                                                                                                                                                                                         |
+| YYYY-MM-DD | [NAME]           | [FUTURE CHANGE]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | [REASON]                                                                                                                           | [IMPACT / DATA TO RECOLLECT]                                                                                                                                                                                                                                                                                                                |
+| 2026-12-06 | Trí              | Updated Section 5 with the Native B Edge/Windows 11 result: Edge 158.0.0.0, Popover API supported, and 10/10 functional tests passed. Updated Section 12 to reflect the additional browser-test evidence.                                                                                                                                                                                                                                                                                         | Record the second Native B browser configuration tested on Windows 11.                                                             | No recollection required if the approved protocol and test procedure remain unchanged. Baseline A, Firefox, Safari, and final measurement work remain pending.                                                                                                                                                                              |
+| 2026-12-07 | Trí              | Updated Section 5 with the Native B Firefox/Windows 11 result: Firefox 161.0, Popover API supported, and 10/10 functional tests passed. Updated Section 12 to reflect the additional browser-test evidence.                                                                                                                                                                                                                                                                                       | RecWord the third Native B browser configuration tested on Windows 11, including an independent browser engine.                    | No recollection required if the approved protocol and test procedure remain unchanged. Baseline A, Safari, and final measurement work remain pending.                                                                                                                                                                                       |
+| 2026-12-07 | Trí              | Updated Section 5 with a partial Native B Safari iOS 17.7.1 test record. Clarified that six cases passed, including F03 documented in NOTES, while F04, F05, F06, and F08 remain unresolved. Updated the interpretation rules to account for the test interface's checkbox limitations.                                                                                                                                                                                                           | Record the actual observed test outcomes without treating unchecked cases as automatic failures or ignoring supplementary notes.   | Rerun or explicitly classify the four unresolved cases and test Safari on macOS. Baseline A and final measurements remain pending.                                                                                                                                                                                                          |
+| 2026-12-08 | Huy              | Filled Sections 2.5, 3.1, 3.3, 4.2, 6.1, 6.2, 6.3, 6.4, 10 and 12 for Baseline A and the measurement process. Added the result label `DIFFERENCE` (4.3) and supplementary checks X01–X04 (4.4). Recorded Trí's approval of the shared-CSS shim, the static-metrics treatment, and X04 as a documented difference.                                                                                                                                                                                 | Record Phase 2 (baseline, measurement script, automated tests) and the decisions approved on 2026-12-08                            | F01–F10 and the comparison design are unchanged; supplementary checks are reported separately. Earlier Native B browser evidence is unaffected. Re-run `npm run measure` and `npm run test:functional` after any source change.                                                                                                             |
+| 2026-12-08 | Huy              | Updated Section 4.4 with the WebKit 27.2 results (F04 and F08) and the click-focus precondition; added the Section 10 decision to keep F04/F08 as observed (option A). No test was changed after seeing results.                                                                                                                                                                                                                                                                                  | Record an unexpected browser-dependent outcome without altering the protocol                                                       | F01–F10 definitions and the comparison design are unchanged. Re-run the automated tests so that new records contain `browserBehavior`; keep the earlier WebKit record.                                                                                                                                                                      |
+| 2026-12-10 | Huy              | Added supplementary Windows 10 manual test results and completed Baseline A manual testing in the three frozen Windows 11 configurations: Chrome 158.0.0.0, Edge 158.0.0.0, and Firefox 161.0. All six Windows 10 runs and all three Windows 11 Baseline A runs passed F01–F10. Clarified that Baseline A results were manually recorded and were not automatically exported.                                                                                                                     | Record the additional compatibility evidence without changing the frozen browser matrix or test protocol.                          | Safari testing, final browser-matrix approval, and reproducibility checks remain outstanding.                                                                                                                                                                                                                                               |
+| 2026-12-10 | Huy              | Removed the supplementary Windows 10 manual test results (former Section 5.3) and the related mentions in Sections 3.1 and 12; renumbered Sections 5.4–5.5 to 5.3–5.4. Windows 10 results are not part of the evidence for this study.                                                                                                                                                                                                                                                            | Decision by Trí: the study reports only the frozen browser matrix (Section 5.1.1).                                                 | No change to the frozen matrix, F01–F10, or measurements. Windows 10 raw files are not committed. Baseline A on the three Windows 11 configurations still needs raw JSON exports from the Baseline harness.                                                                                                                                 |
+| 2026-12-10 | Huy              | Replaced the manually written Baseline A records for B01–B03 (Section 5.2) with records taken from the raw JSON exports of the new Baseline harness (`tests/browser-compatibility/baseline.html`). Removed the earlier timestamp `2026-12-10T02:00:00Z` and the “Windows 11 22H2” label, which are not supported by a raw record. Updated Sections 3.1 (test pages), 4.2, 5.1.1, 5.2 and 12. Noted that the Baseline Firefox run used 162.0 while the frozen matrix and the Native run use 161.0. | Provide raw evidence for Baseline A in the frozen Windows 11 configurations and keep the documents consistent with the repository. | F01–F10 and the frozen matrix are unchanged. B03 needs either a retest on a matching Firefox version or a documented matrix amendment. Safari (B04, B05) remains outstanding.                                                                                                                                                               |
+| 2026-12-10 | Trí              | Updated Sections 3.1, 5.1.1, 5.2, 5.3 and 12 with the Baseline A Safari iOS 17.7.1 manual test result. Recorded seven passed cases (F01, F02, F03, F05, F07, F09, F10) and three not-run cases (F04, F06, F08) due to the absence of a physical keyboard. Updated the browser matrix and readiness status to reflect partial testing of both implementations on Safari iOS.                                                                                                                       | Preserve the new Baseline A raw JSON evidence and keep the protocol document consistent with the observed results.                 | F01–F10 definitions and the test procedure are unchanged. No previous result needs to be recollected solely because of this documentation update. Safari iOS remains incomplete; Safari macOS, Firefox version alignment, and reproducibility work remain outstanding.                                                                      |
+| 2026-12-10 | Trí              | Amended Section 5.1.1 by removing Safari on macOS from the selected browser matrix and renumbering the former B05 Safari iOS 17.7.1 configuration as B04. Updated Sections 5.2, 5.4, 12 and related references to reflect the four-configuration matrix.                                                                                                                                                                                                                                          | The team does not have access to macOS test hardware. The matrix was narrowed to configurations the team can practically test.     | The selected-matrix denominator changes from five to four configurations. This is a scope adjustment, not evidence about Safari on macOS compatibility. Existing raw test records remain unchanged. Recalculate coverage using the amended matrix and retain the Firefox version-mismatch qualification and incomplete Safari iOS outcomes. |
+
 ---
 
 ## 14. Sources and evidence
