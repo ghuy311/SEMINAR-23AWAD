@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "testType": "manual-baseline-popover-compatibility",
+  "timestamp": "2026-12-10T13:15:58.861Z",
+  "browserVersion": "Safari",
+  "operatingSystemAndDevice": "iOS 17.7.1, iPhone",
+  "tester": "Trí",
+  "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_7_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.8 Mobile/15E148 Safari/604.1",
+  "featureDetection": {
+    "property": "HTMLElement.prototype.popover",
+    "supported": true
+  },
+  "behavior": {
+    "totalCases": 10,
+    "passedCases": 7,
+    "allCasesPassed": false,
+    "cases": {
+      "F01": "pass",
+      "F02": "pass",
+      "F03": "pass",
+      "F04": "not_passed_or_not_run",
+      "F05": "pass",
+      "F06": "not_passed_or_not_run",
+      "F07": "pass",
+      "F08": "not_passed_or_not_run",
+      "F09": "pass",
+      "F10": "pass"
+    }
+  },
+  "notes": "F01, F02, F03, F05, F07, F09, and F10 passed successfully. F04, F06, and F08 were not tested because no physical keyboard was available to use the Tab, Escape, Enter, and Space keys. Therefore, these keyboard-dependent behaviors remain unverified and are marked as NOT RUN rather than PASS or FAIL."
+}
