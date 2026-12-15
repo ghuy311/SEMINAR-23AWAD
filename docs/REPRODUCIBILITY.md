@@ -25,7 +25,17 @@ The later commits that only change documentation do not change the measurement i
 
 Commits after this one that only touch documentation leave the measurement inputs unchanged; `git diff --stat <commit> HEAD -- src scripts package.json` is the check for that.
 
-## 2026-12-15, commit `d6bb7ece36faf5b70ec51b9869170e91fbbc49f1` (current HEAD)
+## 2026-12-15, commit `d6bb7ece36faf5b70ec51b9869170e91fbbc49f1`
 
 - Clone HEAD verified as the commit above; `npm install` exit 0; `npm run measure` exit 0.
 - Result: 30 / 775 / 360 (Baseline A) and 0 / 0 / 0 (Native B), identical to the five runs.
+
+## 2026-12-15, commit `c30967e2a94d6bd486ba2e9359c74d601c36543a` (Release Candidate)
+
+- Command: `git clone <repo> repo`, `npm install`, `npm run measure`.
+- Commit `c30967e2a94d6bd486ba2e9359c74d601c36543a`, clean tree, no undocumented steps.
+- Environment: Windows 11 (10.0.26300), Node.js v24.16.0, npm 11.13.0, zlib 1.3.1-e00f703.
+- Timestamp 2026-12-15T23:57:55+07:00. `npm install` exit 0; `npm run measure` exit 0 (756 ms).
+- Stdout: `javascript_loc 30 / 0 / 100%`, `javascript_raw_bytes 775 / 0 / 100%`, `javascript_gzip_bytes 360 / 0 / 100%`, files counted baseline `[src/baseline/popover.js]`, native `[none]`.
+- Stderr: only the unrelated npm warning about the `devdir` environment setting.
+- Generated `results/measurements/summary.json`: commit `c30967e…`, dirty `false`, same three metrics. It matches all five runs in `results/measurements/runs/` (spread 0).
