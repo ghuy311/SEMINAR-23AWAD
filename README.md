@@ -25,13 +25,14 @@ Three measurements are planned:
 
 This component only is measured. The study does not claim that the Popover API removes JavaScript from an entire website or application.
 
-See [`EXPERIMENT_SPEC.md`](./EXPERIMENT_SPEC.md) for the protocol, behavior contract, test cases, browser matrix and measurement rules, and [`docs/PHASE2_NOTES.md`](./docs/PHASE2_NOTES.md) for the Phase 2 commands and decisions.
+See [`REPORT.md`](./REPORT.md) for the study and its findings, [`EXPERIMENT_SPEC.md`](./EXPERIMENT_SPEC.md) for the protocol, behavior contract, test cases, browser matrix and measurement rules, and [`docs/PHASE2_NOTES.md`](./docs/PHASE2_NOTES.md) for the Phase 2 commands and decisions.
 
 ## 3. Repository Structure
 
 ```text
 SEMINAR-23AWAD/
 ├── README.md
+├── REPORT.md
 ├── EXPERIMENT_SPEC.md
 ├── package.json
 ├── docs/
@@ -48,7 +49,9 @@ SEMINAR-23AWAD/
 │   ├── browser-compatibility/    manual harnesses: index.html (Native), baseline.html (Baseline)
 │   └── unit/count-loc.test.mjs   unit tests for the LOC counter
 └── results/
-    ├── measurements/             loc.json, js-bytes.json, summary.json
+    ├── measurements/             loc.json, js-bytes.json, summary.json (2026-12-08 record)
+    │   ├── runs/run-01 … run-05  five separate runs, each with its own raw output
+    │   └── FIVE_RUN_SUMMARY.md    five-run table, statistics and fresh-clone note
     ├── automated-tests/          Playwright run records
     └── browser-tests/            manual test JSON, by browser and operating system
 ```
@@ -64,6 +67,8 @@ Files under `tests/` and `scripts/` are not counted as implementation code.
 - Python 3 (or any static file server), only to serve the pages locally for manual testing.
 - Git, to clone the repository.
 - A modern web browser for manual testing.
+
+Tested environment: Windows 11 (10.0.26300), Node.js v24.16.0, npm 11.13.0. `package-lock.json` pins Playwright 1.65.2.
 
 ## 5. Getting Started
 
@@ -155,7 +160,7 @@ Re-run the command after any change to a source file and commit the new result f
 
 ### 7.3. Five runs and fresh-clone reproducibility
 
-Five separate executions at commit `a996b87` all give 30 / 775 / 360 for Baseline A and 0 / 0 / 0 for Native B (median = the single value, spread 0, see `results/measurements/FIVE_RUN_SUMMARY.md`). A fresh `git clone` of the same commit, followed by `npm install` and `npm run measure`, gives the same values.
+Five separate executions at commit `a996b87` all give 30 / 775 / 360 for Baseline A and 0 / 0 / 0 for Native B (median = the single value, spread 0, see `results/measurements/FIVE_RUN_SUMMARY.md`). A fresh `git clone` of that commit, followed by `npm install` and `npm run measure`, gives the same values.
 
 Environment of these runs: Windows (10.0.26300), Node.js v24.16.0, npm 11.13.0, Playwright 1.65.2 (from `package-lock.json`; needed only for the browser tests).
 
