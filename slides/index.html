@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS replacing JavaScript: native HTML Popover API</title>
+<style>
+  :root {
+    --bg: #ffffff; --ink: #111418; --muted: #5a6472; --line: #d7dce2;
+    --accent: #1a56db; --accent-soft: #e8eefb; --warn: #9a3412; --warn-soft: #fdf0e7;
+    --ok: #166534; --ok-soft: #e8f5ec;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: #e9ecf1; color: var(--ink);
+    font: 16px/1.45 "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .deck { position: relative; width: 1280px; height: 720px; background: var(--bg); box-shadow: 0 6px 30px rgba(0,0,0,.16); }
+  .slide { position: absolute; inset: 0; padding: 38px 54px 54px; display: none; flex-direction: column; }
+  .slide.active { display: flex; }
+  .slide h1 { font-size: 30px; line-height: 1.15; margin: 0 0 14px; letter-spacing: -.2px; }
+  .slide h2 { font-size: 23px; line-height: 1.2; margin: 0 0 12px; color: var(--accent); }
+  .slide p { margin: 0 0 9px; font-size: 17px; }
+  .slide ul { margin: 0 0 8px; padding-left: 20px; }
+  .slide li { margin: 0 0 6px; font-size: 17px; }
+  .kicker { font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 13.5px; }
+  .tiny { font-size: 12px; }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; }
+  code { background: #f1f3f5; border: 1px solid #e3e6ea; border-radius: 4px; padding: 0 4px; font-size: 15px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 4px 0 8px; }
+  th, td { border: 1px solid var(--line); padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 13px 16px; background: #fbfcfd; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card ul { padding-left: 18px; }
+  .card li { font-size: 15px; margin-bottom: 4px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .4px; padding: 2px 8px; border-radius: 999px; }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .tag.info { background: var(--accent-soft); color: var(--accent); }
+  .big { font-size: 40px; font-weight: 700; line-height: 1.05; margin: 2px 0 4px; }
+  .big small { font-size: 17px; font-weight: 500; color: var(--muted); }
+  .bars { margin: 4px 0 6px; }
+  .bar-row { display: grid; grid-template-columns: 132px 1fr 104px; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 14.5px; }
+  .bar { height: 20px; background: #e8ebef; border-radius: 3px; position: relative; overflow: hidden; }
+  .bar > i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; }
+  .bar.empty > i { width: 0 !important; }
+  .bar-row .val { text-align: right; font-variant-numeric: tabular-nums; }
+  .callout { border-left: 4px solid var(--accent); background: var(--accent-soft); padding: 9px 14px; border-radius: 0 6px 6px 0; font-size: 16px; }
+  .callout.warn { border-color: var(--warn); background: var(--warn-soft); }
+  blockquote { margin: 0 0 10px; padding: 9px 14px; border-left: 4px solid var(--accent); background: #f6f8fc; font-size: 19px; }
+  .source { margin-top: auto; padding-top: 8px; border-top: 1px solid #eef0f3; font-size: 11.5px; color: var(--muted); }
+  .footer { position: absolute; left: 54px; right: 54px; bottom: 14px; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .counter { font-variant-numeric: tabular-nums; }
+  .nav-hint { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 12px; color: #6b7280; }
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    body { background: #fff; display: block; }
+    .deck { width: auto; height: auto; box-shadow: none; }
+    .slide { display: flex !important; position: relative; width: 1280px; height: 720px; page-break-after: always; break-after: page; overflow: hidden; }
+    .slide:last-of-type { page-break-after: auto; }
+    .footer { display: none; }
+    .nav-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+  <!-- 1 -->
+  <section class="slide active">
+    <div class="kicker">AWAD seminar &middot; CSC13114 &middot; 23KTPM1</div>
+    <h1>CSS replacing JavaScript:<br>the native HTML Popover API</h1>
+    <blockquote>How much JavaScript can the native HTML Popover API eliminate compared with a JavaScript-controlled popover, and what browser coverage trade-off does it introduce?</blockquote>
+    <p class="muted">Same component, built twice: one with plain JavaScript (Baseline A), one with <code>popover</code> + <code>popovertarget</code> (Native B).</p>
+    <p class="muted small">Repository: github.com/ghuy311/SEMINAR-23AWAD</p>
+    <div class="footer"><span>Popover API vs. JavaScript popover</span><span class="counter"></span></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <h2>Why replace a JavaScript-controlled popover?</h2>
+    <p>A popover looks simple, but a correct one is not. With plain JavaScript the developer owns every part of it:</p>
+    <ul>
+      <li>open and close state for the panel;</li>
+      <li>keeping <code>aria-expanded</code> in sync on every path;</li>
+      <li>dismissing on Escape, <em>and</em> deciding where focus goes afterwards;</li>
+      <li>dismissing on a click outside the panel, without swallowing that click;</li>
+      <li>stacking above the rest of the page (z-index and clipping).</li>
+    </ul>
+    <div class="callout">The Popover API makes these the browser's job: <code>popover="auto"</code> is light-dismissible and lives in the top layer, and <code>popovertarget</code> wires a button to a panel.</div>
+    <div class="source">MDN, Popover API; MDN, <code>popover</code> global attribute (accessed 2026-12-15)</div>
+    <div class="footer"><span>Popover API vs. JavaScript popover</span><span class="counter"></span></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <h2>Baseline A vs. Native B: one change</h2>
+    <div class="cols">
+      <div class="card">
+        <h3>Baseline A &mdash; JavaScript</h3>
+        <ul>
+          <li><code>&lt;button aria-controls aria-expanded&gt;</code> + <code>&lt;div hidden role="region"&gt;</code></li>
+          <li><code>setOpen()</code> toggles <code>hidden</code></li>
+          <li>document <code>keydown</code> &rarr; Escape closes, <code>trigger.focus()</code></li>
+          <li>document <code>click</code> &rarr; outside click closes</li>
+          <li>1 external file: <code>src/baseline/popover.js</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Native B &mdash; Popover API</h3>
+        <ul>
+          <li><code>&lt;button popovertarget popovertargetaction="toggle"&gt;</code></li>
+          <li><code>&lt;div popover="auto" role="region"&gt;</code></li>
+          <li>open/close, ARIA state, Escape, light dismiss: browser-managed</li>
+          <li>top layer, no z-index</li>
+          <li>0 JavaScript files loaded</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:10px">Held fixed: purpose, trigger label, panel heading and text, shared stylesheet <code>src/native/styles.css</code>, <code>role="region"</code> + <code>aria-labelledby</code>, test cases F01&ndash;F10, counting tool. Baseline A also loads <code>baseline.css</code>, a visual shim that is not JavaScript.</p>
+    <div class="footer"><span>Popover API vs. JavaScript popover</span><span class="counter"></span></div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <h2>Measurement methodology</h2>
+    <p>One command: <code>npm run measure</code> &mdash; <code>scripts/measure.mjs</code> with the counter in <code>scripts/lib/count-loc.mjs</code>.</p>
+    <table>
+      <tr><th>Metric</th><th>Definition</th><th>Unit</th></tr>
+      <tr><td>JavaScript LOC</td><td>lines with non-whitespace after comments and blank lines are removed</td><td>lines</td></tr>
+      <tr><td>Raw size</td><td>UTF-8 file length, summed over the listed files</td><td>bytes</td></tr>
+      <tr><td>Gzip size</td><td><code>node:zlib</code> level 9, each file compressed separately, then summed</td><td>bytes</td></tr>
+    </table>
+    <p class="small">The counter only reads files listed in <code>scripts/measure.config.json</code>: <code>src/baseline/popover.js</code> for A, none for B. It fails if a page loads an unlisted, inline or remote script, and checks both pages share the same trigger label, panel text, role and <code>aria-labelledby</code>.</p>
+    <p class="small">Five separate executions at commit <code>a996b87</code> &rarr; <code>results/measurements/runs/run-01</code> &hellip; <code>run-05</code>. These are <strong>static source measurements</strong>, not runtime benchmarks: five runs show the procedure is repeatable, not that a runtime quantity varies.</p>
+    <div class="footer"><span>Popover API vs. JavaScript popover</span><span class="counter"></span></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <h2>Headline results</h2>
+    <div class="big">30 &rarr; 0 <small>JavaScript LOC</small> &nbsp;&middot;&nbsp; 775 &rarr; 0 <small>raw bytes</small> &nbsp;&middot;&nbsp; 360 &rarr; 0 <small>gzip bytes</small></div>
+    <table>
+      <tr><th>Metric</th><th class="num">Baseline A</th><th class="num">Native B</th><th class="num">Median</th><th class="num">Min&ndash;max</th><th class="num">Spread</th></tr>
+      <tr><td>JavaScript LOC (lines)</td><td class="num">30 &times;5</td><td class="num">0 &times;5</td><td class="num">30 / 0</td><td class="num">30&ndash;30 / 0&ndash;0</td><td class="num">0</td></tr>
+      <tr><td>Raw size (UTF-8 bytes)</td><td class="num">775 &times;5</td><td class="num">0 &times;5</td><td class="num">775 / 0</td><td class="num">775&ndash;775 / 0&ndash;0</td><td class="num">0</td></tr>
+      <tr><td>Gzip size (gzip L9 bytes)</td><td class="num">360 &times;5</td><td class="num">0 &times;5</td><td class="num">360 / 0</td><td class="num">360&ndash;360 / 0&ndash;0</td><td class="num">0</td></tr>
+    </table>
+    <div class="bars">
+      <div class="bar-row"><span>LOC A &rarr; B</span><span class="bar"><i style="width:100%"></i></span><span class="val">30 &rarr; 0</span></div>
+      <div class="bar-row"><span>Raw A &rarr; B</span><span class="bar"><i style="width:100%"></i></span><span class="val">775 &rarr; 0</span></div>
+      <div class="bar-row"><span>Gzip A &rarr; B</span><span class="bar"><i style="width:100%"></i></span><span class="val">360 &rarr; 0</span></div>
+    </div>
+    <p class="small">LOC reduction = (30 &minus; 0) / 30 &times; 100 = <strong>100 %</strong>, <strong>within the measured source inventory only</strong>. It does not mean the app has no JavaScript, that runtime performance improves 100 %, or that the browser does no internal work. Native B's zeros are measured: its file list is empty. Gzip is a per-file sum, so an empty list is 0 &mdash; an empty gzip <em>stream</em> is 20 bytes, which we do not claim.</p>
+    <div class="source">Evidence: <code>results/measurements/runs/run-01</code> &hellip; <code>run-05</code> (<code>loc.json</code>, <code>js-bytes.json</code>, <code>summary.json</code>); <code>results/measurements/FIVE_RUN_SUMMARY.md</code></div>
+    <div class="footer"><span>Popover API vs. JavaScript popover</span><span class="counter"></span></div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <h2>Browser compatibility: what the evidence supports</h2>
+    <table>
+      <tr><th>ID</th><th>Configuration</th><th>Baseline A</th><th>Native B</th><th>Limitation</th></tr>
+      <tr><td>B01</td><td>Chrome 158, Windows 11</td><td><span class="tag ok">10/10</span></td><td><span class="tag ok">10/10</span></td><td>Native run used the pre-alignment harness</td></tr>
+      <tr><td>B02</td><td>Edge 158, Windows 11</td><td><span class="tag ok">10/10</span></td><td><span class="tag ok">10/10</span></td><td>Same</td></tr>
+      <tr><td>B03</td><td>Firefox, Windows 11</td><td><span class="tag ok">10/10</span> 162.0</td><td><span class="tag ok">10/10</span> 161.0</td><td><span class="tag warn">version mismatch</span></td></tr>
+      <tr><td>B04</td><td>Safari, iOS 17.7.1, iPhone</td><td><span class="tag warn">7 PASS, 3 no evidence</span></td><td><span class="tag warn">6 PASS, F05 FAIL, 4 no evidence</span></td><td><span class="tag warn">incomplete</span></td></tr>
+    </table>
+    <ul class="small">
+      <li><strong>No coverage percentage is reported.</strong> A configuration counts only if all F01&ndash;F10 pass. B04 is incomplete, so a final percentage is not yet determinable (B01&ndash;B03 pass, 3 of 4, if counted).</li>
+      <li>Unchecked box = &ldquo;not passed or not run&rdquo;, <strong>not</strong> FAIL. B04 outcomes come from the JSON <code>notes</code> field.</li>
+      <li>Native on Safari iOS: an outside tap did not close the popover (F05) &mdash; consistent with the WebKit light-dismiss bug that Apple fixed in Safari 18.3 (iOS 18.3).</li>
+      <li><strong>Supplementary, not the matrix:</strong> Playwright WebKit 27.2 on Windows fails F08 (both) and F04 (native), because WebKit does not focus a button on click. Playwright WebKit is <em>not</em> Safari.</li>
+    </ul>
+    <div class="source">Evidence: <code>results/browser-tests/</code> JSON records; <code>results/automated-tests/</code>; Apple Safari 18.3 release notes (2025-01-27), WebKit bug 267688</div>
+    <div class="footer"><span>Popover API vs. JavaScript popover</span><span class="counter"></span></div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <h2>Findings and trade-offs</h2>
+    <ol>
+      <li><strong>What changed:</strong> 30 &rarr; 0 counted JavaScript lines (775 &rarr; 0 raw bytes, 360 &rarr; 0 gzip bytes), median, spread 0 over five runs.</li>
+      <li><strong>What it costs:</strong> the browser now owns dismissal, focus restoration and light dismiss &mdash; and their behavior differs per engine and version.</li>
+      <li><strong>Where they differ:</strong> after Escape with focus outside, Baseline A always refocuses the trigger; Native B follows the HTML Standard and restores focus only if it was inside the popover when it closed (documented check X04).</li>
+      <li><strong>Where they are the same:</strong> F01&ndash;F10 pass for both on Chrome, Edge and Firefox on Windows.</li>
+      <li><strong>The honest limit:</strong> 4 configurations, one component; Safari iOS evidence is incomplete and one native failure is recorded.</li>
+    </ol>
+    <div class="callout warn">Support for the Popover API, passing these ten tests, and the quality of the evidence are three different things. This study measured the second on four configurations.</div>
+    <div class="footer"><span>Popover API vs. JavaScript popover</span><span class="counter"></span></div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <h2>Recommendation</h2>
+    <div class="cols">
+      <div class="card">
+        <h3><span class="tag ok">Use native</span> when&hellip;</h3>
+        <ul>
+          <li>it is a simple, non-modal informational popover;</li>
+          <li>targets are current desktop engines and Safari/iOS 18.3 or later;</li>
+          <li>you want the platform's focus and ARIA handling;</li>
+          <li>less code to maintain matters more than engine-specific control.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="tag warn">Keep JS or a fallback</span> when&hellip;</h3>
+        <ul>
+          <li>you must support older Safari/iOS, where light dismiss may not work;</li>
+          <li>you need Escape to restore focus even when focus has left the popover;</li>
+          <li>your device does not focus buttons on click (WebKit) and your contract depends on it;</li>
+          <li>you need a modal (<code>&lt;dialog&gt;</code>/<code>showModal()</code>) or a complex menu with extra ARIA and keyboard handling;</li>
+          <li>you need identical, testable behavior across engines.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small muted" style="margin-top:12px">Next step that would change the result: completing B04 on the actual device, and a same-version Firefox pair.</p>
+    <div class="footer"><span>Popover API vs. JavaScript popover</span><span class="counter"></span></div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <h2>Limitations and conclusion</h2>
+    <div class="cols">
+      <div>
+        <h3 style="font-size:16px;margin:0 0 6px">Limitations</h3>
+        <ul class="small">
+          <li>One component, four configurations: not all browsers, not market share.</li>
+          <li>B04 (Safari iOS) incomplete; F05 failure recorded only in one record's notes.</li>
+          <li>B03 compares Firefox 162.0 and 161.0.</li>
+          <li>LOC counts source volume, not complexity or performance.</li>
+          <li>Gzip is a per-file sum; manual tests are human-run, no FAIL state.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="font-size:16px;margin:0 0 6px">Conclusion</h3>
+        <p class="small">For this component, the native Popover API removed <strong>all 30 counted JavaScript lines</strong> (100 % of 775 raw and 360 gzip bytes) while matching the JavaScript version on the three complete Windows configurations.</p>
+        <p class="small">The trade-off is control and certainty: on Safari iOS the evidence is incomplete and light dismiss was observed to fail, so the native API is the better default only where the browser floor is known &mdash; otherwise plan a fallback.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:8px">Thank you &mdash; questions welcome. Full details: <code>REPORT.md</code>, <code>EXPERIMENT_SPEC.md</code>, <code>results/</code>.</div>
+    <div class="footer"><span>Popover API vs. JavaScript popover</span><span class="counter"></span></div>
+  </section>
+
+</main>
+<div class="nav-hint">&larr; &rarr; / Space to move &middot; Home / End</div>
+<script>
+  (function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+    var counters = document.querySelectorAll('.counter');
+    var i = 0;
+    function show(n) {
+      i = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+      counters.forEach(function (c) { c.textContent = (i + 1) + ' / ' + slides.length; });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); show(i + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); show(0); }
+      else if (e.key === 'End') { e.preventDefault(); show(slides.length - 1); }
+    });
+    show(0);
+  })();
+</script>
+</body>
+</html>

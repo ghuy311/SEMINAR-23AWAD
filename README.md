@@ -17,7 +17,7 @@ The experiment focuses on one non-modal informational popover with one trigger a
 | Baseline A: JavaScript-controlled | Ordinary HTML plus plain JavaScript (`src/baseline/popover.js`) that manages open/close state, Escape and outside-click dismissal. |
 | Native B: HTML Popover API        | Declarative HTML with `popover="auto"` and `popovertarget`; loads no JavaScript.                                                   |
 
-Three measurements are planned:
+The experiment measures three things:
 
 1. **JavaScript LOC** (primary): logical JavaScript lines of code.
 2. **JavaScript source size** (secondary): raw UTF-8 bytes, plus gzip bytes measured with identical settings for both implementations.
@@ -27,16 +27,37 @@ This component only is measured. The study does not claim that the Popover API r
 
 See [`REPORT.md`](./REPORT.md) for the study and its findings, [`EXPERIMENT_SPEC.md`](./EXPERIMENT_SPEC.md) for the protocol, behavior contract, test cases, browser matrix and measurement rules, and [`docs/PHASE2_NOTES.md`](./docs/PHASE2_NOTES.md) for the Phase 2 commands and decisions.
 
+Deliverables:
+
+| File | What it is |
+| --- | --- |
+| [`REPORT.md`](./REPORT.md) | The study, 3 rendered pages, starts with the repository URL |
+| [`slides/index.html`](./slides/index.html) / [`slides.pdf`](./slides.pdf) | The talk slides (source and 9-page export) |
+| [`TALK.md`](./TALK.md) | Talk metadata and the link to the recording; the link is a placeholder until the video is recorded |
+| [`docs/TALK_SCRIPT.md`](./docs/TALK_SCRIPT.md) | The timed recording script (target 6:30–7:30, limit 8:00) |
+| [`AI-LOG.md`](./AI-LOG.md) | Assistant-assisted work log |
+| [`SELF_ASSESSMENT_REPORT.md`](./SELF_ASSESSMENT_REPORT.md) | Self-assessed scores against the rubric |
+| [`docs/REPRODUCIBILITY.md`](./docs/REPRODUCIBILITY.md) | Fresh-clone checks recorded by commit |
+
 ## 3. Repository Structure
 
 ```text
 SEMINAR-23AWAD/
 ├── README.md
 ├── REPORT.md
+├── TALK.md                       talk metadata and video link (placeholder until recorded)
+├── AI-LOG.md                     assistant-assisted work log
+├── SELF_ASSESSMENT_REPORT.md     self-assessed rubric scores
 ├── EXPERIMENT_SPEC.md
+├── slides.pdf                    exported slide deck (9 pages)
 ├── package.json
 ├── docs/
-│   └── PHASE2_NOTES.md
+│   ├── PHASE2_NOTES.md
+│   ├── REPRODUCIBILITY.md        fresh-clone checks, by commit
+│   ├── TALK_SCRIPT.md            timed recording script
+│   └── validation/REPORT-rendered.pdf
+├── slides/
+│   └── index.html                HTML slide deck (keyboard navigation)
 ├── src/
 │   ├── baseline/                 Baseline A (index.html, popover.js, baseline.css)
 │   └── native/                   Native B (index.html, styles.css)
@@ -224,18 +245,25 @@ Automated runs (Playwright's Chromium 159.0.8154.6, Firefox 159.0 and WebKit 27.
 - The results do not represent every possible Popover API use case.
 - Browser coverage describes only the browser/version/OS configurations in the frozen matrix.
 - Feature detection alone does not establish complete behavioral compatibility.
+- The manual harness has only two checkbox states (checked = PASS, unchecked = not passed or not run), so outcomes for Safari come from the JSON `notes` field.
+- B03 compares Firefox 162.0 (Baseline A) with Firefox 161.0 (Native B); a same-version pair has not been recorded.
+- Playwright's WebKit on Windows is supplementary evidence, not Safari.
+- Browser coverage for the frozen matrix is not yet final: B04 is incomplete, so no coverage percentage is reported.
 - LOC and byte counts measure source-code volume, not maintainability or runtime performance.
-- Manual testing can introduce execution errors, so the procedure and raw evidence are retained.
 
-The final numerical findings and recommendation will be documented in `REPORT.md` after the measurements are complete and reviewed.
+The findings and recommendation are in [`REPORT.md`](./REPORT.md). The talk slides are [`slides/index.html`](./slides/index.html) (exported as [`slides.pdf`](./slides.pdf)), the recording script is [`docs/TALK_SCRIPT.md`](./docs/TALK_SCRIPT.md), and [`TALK.md`](./TALK.md) holds the video link once the talk is recorded.
 
 ## 11. References
 
 - [MDN: Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)
 - [MDN: Using the Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using)
-- [MDN: `popover` global attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Global_attributes/popover)
-- [WHATWG: HTML Living Standard](https://html.spec.whatwg.org/)
+- [MDN: `popover` global attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover)
+- [WHATWG: HTML Living Standard, Popover](https://html.spec.whatwg.org/multipage/popover.html)
+- [Apple: Safari 18.3 release notes](https://developer.apple.com/documentation/safari-release-notes/safari-18_3-release-notes)
+- [WebKit: Features in Safari 18.3](https://webkit.org/blog/16439/webkit-features-in-safari-18-3/)
+- [WebKit bug 267688: popover light dismiss on iOS](https://bugs.webkit.org/show_bug.cgi?id=267688)
 - [Can I Use: Popover API](https://caniuse.com/popover)
-- [MDN Browser Compatibility Data](https://github.com/mdn/browser-compat-data)
+
+Access dates for the sources used in the report are listed in `REPORT.md` section 9 (2026-12-15).
 
 Compatibility claims in the final report should be checked against authoritative documentation and the team's own recorded test results. Include access dates for sources used in the final report.
