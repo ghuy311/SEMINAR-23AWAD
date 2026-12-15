@@ -137,6 +137,8 @@ npm run measure
 
 The command reads the source files only, re-reads them five times as verification runs, and writes `results/measurements/loc.json`, `js-bytes.json` and `summary.json`. It fails if a page loads a script that is not listed in `scripts/measure.config.json`, contains inline JavaScript, or loads a remote script. LOC and bytes are static measurements: with unchanged source files the spread is zero, and the five re-reads are not five independent observations.
 
+To keep several runs without overwriting each other, pass a configuration copy whose `outDir` points at a separate directory (`npm run measure -- --config <path>/measure.config.json`). Five such runs are recorded under `results/measurements/runs/run-01` … `run-05`; see `results/measurements/FIVE_RUN_SUMMARY.md`.
+
 ### 7.2. Current values
 
 Values in `results/measurements/summary.json`:
@@ -150,6 +152,12 @@ Values in `results/measurements/summary.json`:
 Native B's zeros are measured values: its page loads no JavaScript. They describe source-code volume for this component only, not runtime performance, maintainability or quality. The commit hash and environment of each measurement are recorded in the result files.
 
 Re-run the command after any change to a source file and commit the new result files.
+
+### 7.3. Five runs and fresh-clone reproducibility
+
+Five separate executions at commit `a996b87` all give 30 / 775 / 360 for Baseline A and 0 / 0 / 0 for Native B (median = the single value, spread 0, see `results/measurements/FIVE_RUN_SUMMARY.md`). A fresh `git clone` of the same commit, followed by `npm install` and `npm run measure`, gives the same values.
+
+Environment of these runs: Windows (10.0.26300), Node.js v24.16.0, npm 11.13.0, Playwright 1.65.2 (from `package-lock.json`; needed only for the browser tests).
 
 ## 8. Current Testing Status
 

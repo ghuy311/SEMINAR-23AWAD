@@ -1,0 +1,34 @@
+﻿run: run-05
+command: npm run measure -- --config results/measurements/runs/run-05/measure.config.json
+started_utc: 2026-12-15T16:11:45.140Z
+finished_utc: 2026-12-15T16:11:45.755Z
+exit_code: 0
+commit: a996b87cbee796b9ffe7cbed34228b7e6d1d9c4f
+node: v24.16.0
+
+--- stdout/stderr ---
+node.exe : npm warn Unknown env config "devdir". This will stop working in the next major version of npm. See `npm 
+help npmrc` for supported config options.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm warn Unknow...config options.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+> seminar-23awad-popover@1.0.0 measure
+> node scripts/measure.mjs --config results/measurements/runs/run-05/measure.config.json
+
+
+Static JavaScript cost (5 verification runs, all identical: true)
+
+metric                  baseline    native      reduction
+javascript_loc          30          0           100%
+javascript_raw_bytes    775         0           100%
+javascript_gzip_bytes   360         0           100%
+
+Files counted: baseline=[src/baseline/popover.js]  native=[none]
+Commit: a996b87cbee796b9ffe7cbed34228b7e6d1d9c4f
+Output: results/measurements/runs/run-05/loc.json, js-bytes.json, summary.json
+
+

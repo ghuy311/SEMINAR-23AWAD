@@ -1,0 +1,124 @@
+{
+  "study": "native-popover-vs-js",
+  "commit": "a996b87cbee796b9ffe7cbed34228b7e6d1d9c4f",
+  "commit_dirty": false,
+  "timestamp": "2026-12-15T16:11:44.291Z",
+  "environment": {
+    "os": "Windows_NT 10.0.26300 x64",
+    "runtime": "node v24.16.0",
+    "gzip": "node:zlib gzip level 9, zlib 1.3.1-e00f703"
+  },
+  "rules": "UTF-8 bytes of the same listed files. Gzip: node:zlib level 9 per file, summed. Minified bytes: not measured (null).",
+  "records": [
+    {
+      "study": "native-popover-vs-js",
+      "commit": "a996b87cbee796b9ffe7cbed34228b7e6d1d9c4f",
+      "commit_dirty": false,
+      "timestamp": "2026-12-15T16:11:44.291Z",
+      "environment": {
+        "os": "Windows_NT 10.0.26300 x64",
+        "runtime": "node v24.16.0",
+        "gzip": "node:zlib gzip level 9, zlib 1.3.1-e00f703"
+      },
+      "implementation": "baseline",
+      "included_files": [
+        {
+          "path": "src/baseline/popover.js",
+          "sha256": "7fe92477e3cce98172ecd6a32824cf75db6a9f9a231c5ceeead3bc5e3f8833b9",
+          "raw": 775,
+          "gzip": 360
+        }
+      ],
+      "metrics": {
+        "javascript_raw_bytes": 775,
+        "javascript_gzip_bytes": 360,
+        "javascript_minified_bytes": null
+      }
+    },
+    {
+      "study": "native-popover-vs-js",
+      "commit": "a996b87cbee796b9ffe7cbed34228b7e6d1d9c4f",
+      "commit_dirty": false,
+      "timestamp": "2026-12-15T16:11:44.291Z",
+      "environment": {
+        "os": "Windows_NT 10.0.26300 x64",
+        "runtime": "node v24.16.0",
+        "gzip": "node:zlib gzip level 9, zlib 1.3.1-e00f703"
+      },
+      "implementation": "native",
+      "included_files": [],
+      "metrics": {
+        "javascript_raw_bytes": 0,
+        "javascript_gzip_bytes": 0,
+        "javascript_minified_bytes": null
+      }
+    }
+  ],
+  "verification": {
+    "runs": 5,
+    "all_identical": true,
+    "note": "Static measurement: for fixed source files the result is deterministic. The verification runs re-read the files to confirm reproducibility; they are not independent observations (EXPERIMENT_SPEC.md 6.3), so the spread is 0 by construction.",
+    "per_run": [
+      {
+        "run": 1,
+        "timestamp": "2026-12-15T16:11:44.128Z",
+        "raw_bytes": {
+          "baseline": 775,
+          "native": 0
+        },
+        "gzip_bytes": {
+          "baseline": 360,
+          "native": 0
+        }
+      },
+      {
+        "run": 2,
+        "timestamp": "2026-12-15T16:11:44.134Z",
+        "raw_bytes": {
+          "baseline": 775,
+          "native": 0
+        },
+        "gzip_bytes": {
+          "baseline": 360,
+          "native": 0
+        }
+      },
+      {
+        "run": 3,
+        "timestamp": "2026-12-15T16:11:44.136Z",
+        "raw_bytes": {
+          "baseline": 775,
+          "native": 0
+        },
+        "gzip_bytes": {
+          "baseline": 360,
+          "native": 0
+        }
+      },
+      {
+        "run": 4,
+        "timestamp": "2026-12-15T16:11:44.137Z",
+        "raw_bytes": {
+          "baseline": 775,
+          "native": 0
+        },
+        "gzip_bytes": {
+          "baseline": 360,
+          "native": 0
+        }
+      },
+      {
+        "run": 5,
+        "timestamp": "2026-12-15T16:11:44.138Z",
+        "raw_bytes": {
+          "baseline": 775,
+          "native": 0
+        },
+        "gzip_bytes": {
+          "baseline": 360,
+          "native": 0
+        }
+      }
+    ]
+  }
+}
