@@ -85,28 +85,28 @@ Manual harness caveats: the checkbox interface records only PASS or "not passed 
 
 ## 7. Findings and recommendation
 
-1. **Baseline A's JavaScript responsibilities:** open/close state, aria state synchronization, Escape dismissal and focus restore, and outside-click dismissal. Native B gets all of these from the platform, so it needs 0 of the 30 counted lines.
+1. **Baseline A's JavaScript responsibilities:** open/close state, aria state synchronization, Escape dismissal and focus restore, outside-click dismissal. Native B gets these from the platform, so it needs 0 of the 30 counted lines.
 2. **Measured reduction:** 30 → 0 LOC, 775 → 0 raw bytes, 360 → 0 gzip bytes (median, spread 0 over five runs).
-3. **Compatibility:** all three Windows configurations pass for both implementations. On the real Safari iOS device, the evidence is incomplete, and outside-tap dismissal was observed not to close the native popover (F05), consistent with the WebKit light-dismiss bug that Apple fixed in Safari 18.3 (iOS 18.3).
-4. **Trade-off:** native removes implementation code, but dismissal, focus restoration and light-dismiss behavior then depend on the browser's implementation and version. You get less code to maintain, and less control to test.
+3. **Compatibility:** all three Windows configurations pass for both implementations. On the real Safari iOS device the evidence is incomplete, and an outside tap was observed not to close the native popover (F05), consistent with the WebKit light-dismiss bug fixed in Safari 18.3.
+4. **Trade-off:** native removes implementation code, but dismissal, focus restoration and light dismiss then depend on the browser's implementation and version: less code to maintain, less control to test.
 
-**Recommendation.** Prefer the native Popover API for simple non-modal informational popovers when the target browsers are current desktop engines and a recent Safari/iOS (18.3 or later for reliable light dismiss). Keep a JavaScript-controlled version, or add a fallback, when any of these applies:
+**Recommendation.** Prefer the native Popover API for simple non-modal informational popovers when the target browsers are current desktop engines and Safari/iOS is 18.3 or later. Keep a JavaScript-controlled version, or add a fallback, when:
 
-- You must support older Safari/iOS, where light dismiss may not work (the F05 observation).
-- You need Escape-with-focus-restore even when focus has left the popover (the X04 difference); the native API will not do it.
-- Your browsers or devices do not focus buttons on click (for example WebKit), and your contract depends on that.
-- The feature is not a plain popover: a modal needs `<dialog>`/`showModal()`, and complex menus need extra ARIA and keyboard handling.
-- You need an identical, testable behavior across engines rather than each engine's own semantics.
+- you must support older Safari/iOS, where light dismiss may not work (the F05 observation);
+- you need Escape-with-focus-restore even when focus has left the popover (the X04 difference);
+- your browsers or devices do not focus buttons on click (WebKit), and your contract depends on that;
+- the feature is not a plain popover: a modal needs `<dialog>`/`showModal()`, and complex menus need extra ARIA and keyboard handling;
+- you need identical, testable behavior across engines rather than each engine's own semantics.
 
 ## 8. Limitations and what could change the result
 
 - One component, one trigger, one panel: four tested configurations do not generalize to all browsers.
-- B04 is incomplete; the F05 failure is recorded only in one record's notes.
-- B03 compares two Firefox versions; a same-version rerun was not performed.
-- LOC counts source volume only. It is not complexity, maintainability or performance, and native's HTML/CSS attributes are not counted.
+- B04 is incomplete, and the F05 failure is recorded only in one record's notes.
+- B03 compares two Firefox versions; no same-version rerun was performed.
+- LOC counts source volume only: not complexity, maintainability or performance, and native's HTML/CSS attributes are not counted.
 - Gzip is a per-file sum, so Native B is 0 rather than 20.
 - Manual tests are human-executed; the harness has no FAIL state and records no screenshots.
-- The five runs are on one machine and one Node version. A different commit, counter or browser version could change the numbers.
+- The five runs come from one machine and one Node version. A different commit, counter or browser version could change the numbers.
 
 ## 9. Sources (access date 2026-12-15, except where noted)
 

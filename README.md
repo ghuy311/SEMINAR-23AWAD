@@ -160,7 +160,9 @@ Re-run the command after any change to a source file and commit the new result f
 
 ### 7.3. Five runs and fresh-clone reproducibility
 
-Five separate executions at commit `a996b87` all give 30 / 775 / 360 for Baseline A and 0 / 0 / 0 for Native B (median = the single value, spread 0, see `results/measurements/FIVE_RUN_SUMMARY.md`). A fresh `git clone` of that commit, followed by `npm install` and `npm run measure`, gives the same values.
+Five separate executions at commit `a996b87` all give 30 / 775 / 360 for Baseline A and 0 / 0 / 0 for Native B (median = the single value, spread 0, see `results/measurements/FIVE_RUN_SUMMARY.md`).
+
+Fresh-clone verification of the final documentation commit `0c57669`: `git clone` → `npm install` → `npm run measure` gives the same values (30 / 775 / 360 and 0 / 0 / 0), exit code 0, on Windows 11 with Node.js v24.16.0. The only difference from the committed result files is metadata (`commit`, `timestamp`, `environment`).
 
 Environment of these runs: Windows (10.0.26300), Node.js v24.16.0, npm 11.13.0, Playwright 1.65.2 (from `package-lock.json`; needed only for the browser tests).
 
