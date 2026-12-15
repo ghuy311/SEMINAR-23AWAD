@@ -24,3 +24,8 @@ The later commits that only change documentation do not change the measurement i
 - Result: 30 / 775 / 360 (Baseline A) and 0 / 0 / 0 (Native B), reduction 100 % for all three metrics, identical to the five runs and to the earlier clone checks.
 
 Commits after this one that only touch documentation leave the measurement inputs unchanged; `git diff --stat <commit> HEAD -- src scripts package.json` is the check for that.
+
+## 2026-12-15, commit `d6bb7ece36faf5b70ec51b9869170e91fbbc49f1` (current HEAD)
+
+- Clone HEAD verified as the commit above; `npm install` exit 0; `npm run measure` exit 0.
+- Result: 30 / 775 / 360 (Baseline A) and 0 / 0 / 0 (Native B), identical to the five runs.
