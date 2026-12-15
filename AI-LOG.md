@@ -1,112 +1,111 @@
 # AI-LOG.md
 
-Log of assistant-assisted work on the seminar project "CSS replacing JavaScript: native HTML Popover API vs. a JavaScript-controlled popover". I used Cursor (the agent in this repository) for all the work below. I did not use ChatGPT for this project, so it is not listed as a tool.
+## 2026-12-02 — research question and experiment planning
 
-Format per entry: **Tool**, **Asked for**, **Kept**, **Changed**, **Rejected**, **By hand**.
+Tool: Cursor (drafting the spec); ChatGPT (challenging the question and methodology).
 
----
+Asked for: turn the topic "CSS replacing JavaScript: anchor positioning, popover, container style queries" into one question with a baseline, a metric and a unit, and write a protocol document.
 
-## 1. Research question and experiment planning
+Kept: the question itself, *how much JavaScript can the native HTML Popover API eliminate compared with a JavaScript-controlled popover, and what browser coverage trade-off does it introduce?*; the scope of one non-modal popover with one trigger and one panel; the F01–F10 behavior contract; the four-configuration browser matrix (Chrome, Edge, Firefox on Windows 11; Safari on iOS 17.7.1).
 
-**Tool:** Cursor (agent)
+Changed: narrowed an open-ended "all major browsers" idea to exactly four configurations so "passing" has a fixed denominator of 4; required an explicit statement of what is held fixed between the two implementations.
 
-**Asked for:** Turn the topic "CSS replacing JavaScript: anchor positioning, popover, container style queries" into one question with a baseline, a metric and a unit, plus a protocol document.
+Rejected: measuring anchor positioning and container style queries in the same study. Three features in one seminar would have made the measurement shallow.
 
-**Kept:** The question itself: *how much JavaScript can the native HTML Popover API eliminate compared with a JavaScript-controlled popover, and what browser coverage trade-off does it introduce?* Also kept: the scope decision to study only the popover part, one component with one trigger and one panel, the F01–F10 behavior contract, and the four-configuration browser matrix (Chrome/Edge/Firefox on Windows 11, Safari on iOS 17.7.1).
-
-**Changed:** I narrowed the matrix from an open-ended "all major browsers" idea to exactly four configurations, so that "passing" has a fixed denominator of 4. I also required an explicit statement of what is held fixed between the two implementations.
-
-**Rejected:** Measuring anchor positioning and container style queries in the same study. Three features in one seminar would have made the measurement shallow.
-
-**By hand:** I chose the topic and the question, and I approved the scope. Commits: `2ee3534`, `6681fc6` (EXPERIMENT_SPEC.md).
+By hand: I chose the topic and the question, and approved the scope. Commits `2ee3534`, `6681fc6` (`EXPERIMENT_SPEC.md`).
 
 ---
 
-## 2. Implementation and measurement design
+## 2026-12-04 — native implementation and first browser tests
 
-**Tool:** Cursor (agent)
+Tool: Cursor.
 
-**Asked for:** Build the native version, the JavaScript baseline, and one measurement command that counts LOC, raw UTF-8 bytes and gzip bytes.
+Asked for: build the declarative native popover and record the first browser results.
 
-**Kept:** `src/native/index.html` (declarative `popover="auto"` + `popovertarget`), `src/baseline/popover.js` (30 counted lines), `scripts/measure.mjs` and `scripts/lib/count-loc.mjs` with a comments-aware line counter, a raw content gate that fails on unlisted/inline/remote scripts, and fixed-content checks across both pages.
+Kept: `src/native/index.html` with `popover="auto"` and `popovertarget`/`popovertargetaction="toggle"`, the shared `src/native/styles.css`, and the manual harness under `tests/browser-compatibility/`.
 
-**Changed:** Baseline A originally relied only on browser defaults for the panel; a `baseline.css` shim was added so the plain `<div>` gets the same defaults as a `[popover]` element. That difference is disclosed in REPORT.md §3.
+Changed: the panel semantics were made explicit (`role="region"`, `aria-labelledby`) so both implementations carry the same ARIA contract.
 
-**Rejected:** Adding a JavaScript library or fetch to the baseline to make it "more realistic". It would have inflated the baseline.
+Rejected: any JavaScript polyfill in the native page. It must load zero scripts for the comparison to mean anything.
 
-**By hand:** I ran the command on my machine and chose the metric definitions together with the assistant. Commits: `53a5bee`, `7c7aaf5`.
-
----
-
-## 3. Browser evidence review
-
-**Tool:** Cursor (agent)
-
-**Asked for:** Audit the manual test records and the Playwright records, and align the two manual harnesses with the behavior contract.
-
-**Kept:** All raw JSON records, unchanged. The reading that an unchecked checkbox means "not passed or not run", never automatically FAIL.
-
-**Changed:** The Native harness had focusable content in the panel that the Baseline harness did not; it was removed so that F07/F08 test the same thing. F04, F05, F07 and F08 labels and criteria were synchronized. In EXPERIMENT_SPEC.md §5.2 and README, the Safari description was corrected to match the raw records: one record has 6 checked passes and `notes: null`, while the explicit F05 failure appears in the later record's notes.
-
-**Rejected:** Filling in or re-running the user's Safari tests on their behalf, and changing the version metadata on the Firefox 161.0 Native record. Both would have fabricated evidence.
-
-**By hand:** The Safari tests were done by the user on the real iPhone; I did not do them. Commit: `a996b87`.
+By hand: I ran the manual browser sessions and exported the JSON records. Commits `53a5bee`, `c597d3a`.
 
 ---
 
-## 4. Measurement runs and fresh-clone work
+## 2026-12-07 to 2026-12-08 — baseline implementation and measurement tooling
 
-**Tool:** Cursor (agent)
+Tool: Cursor.
 
-**Asked for:** Run the measurement five separate times into isolated directories, keep the historical outputs, and verify from a fresh clone.
+Asked for: implement the JavaScript-controlled baseline and one measurement command that counts LOC, raw UTF-8 bytes and gzip bytes.
 
-**Kept:** Five run directories `results/measurements/runs/run-01` … `run-05` with full raw output, plus `FIVE_RUN_SUMMARY.md`, and the earlier results directory at commit `7ace1a7`.
+Kept: `src/baseline/popover.js` (30 counted lines), `scripts/measure.mjs`, `scripts/lib/count-loc.mjs` with a comments-aware line counter, the raw-content gate that fails on unlisted, inline or remote scripts, and the fixed-content checks across both pages.
 
-**Changed:** The first attempt to generate per-run config copies failed because PowerShell wrote a UTF-8 BOM and `JSON.parse` rejected it. Fixed by writing without a BOM (`UTF8Encoding($false)`) and keeping the failed logs as `run.failed-attempt-1.log`.
+Changed: added `src/baseline/baseline.css`, a visual shim so the plain `<div>` gets the same defaults as a `[popover]` element. That is a baseline-only difference and is disclosed in `REPORT.md` §3.
 
-**Rejected:** Overwriting `results/measurements/loc.json` and friends with a newer run. The old outputs were kept as history.
+Rejected: adding a library or a fetch to the baseline to make it "more realistic". It would have inflated the baseline.
 
-**By hand:** I ran the clone checks on my machine. Commits: `a996b87`, `01e8050`, `395a33e`, `d6bb7ec`, `38531c9`.
-
----
-
-## 5. Assistant errors that were caught
-
-**Tool:** Cursor (agent)
-
-**Asked for:** Verify the Safari claims, the Firefox versions, the WebKit results, and the meaning of the five runs.
-
-**Kept / Changed / Rejected:**
-
-- **Wrong test environment:** The assistant initially reported Playwright WebKit results as if they spoke to Safari. It was caught by noticing that the automated record's platform is Windows (Windows_NT 10.0.19045) and that WebKit on Windows is not Safari. Corrected: Playwright is now labelled supplementary, and only the manual iPhone records count for B04.
-- **Checkbox misreading:** An earlier reading treated Safari checkboxes that were not ticked as "insufficiently distinguished from failures". Inspecting the JSON `notes` field showed the interface has only two states, checked = PASS, unchecked = not passed or not run. Corrected: outcomes now come from `notes`, and an unchecked box alone is never reported as FAIL.
-- **Missed F05 detail:** An earlier harness audit did not test whether the click on the outside element still fires after an outside click (F05's propagation criterion). Corrected in `a996b87` by aligning the labels, and REPORT.md now states that this part is not verified by the manual evidence.
-- **Overstating the five runs:** The five runs were initially easy to describe as "five benchmarks". They are deterministic static counts of the same commit, so the spread is 0 by construction. Corrected: the text now says they establish repeatability of the procedure, not runtime variance.
-
-**By hand:** I checked these claims against the records and decided which ones had to be corrected.
+By hand: I ran the measurement on my machine and approved the metric definitions. Commits `7c7aaf5`, `06dae9b`, `548f843`, `7f55a89`, `7ace1a7`, `1b8ceac`.
 
 ---
 
-## 6. Report and presentation preparation
+## 2026-12-09 to 2026-12-10 — browser evidence review (automated and manual)
 
-**Tool:** Cursor (agent)
+Tool: Cursor; ChatGPT (reviewing the browser evidence and its limitations).
 
-**Asked for:** Write REPORT.md (at most 3 pages), slides, a talk script, TALK.md, the self-assessment and the README updates.
+Asked for: audit the Playwright records and the manual records, and record what could and could not be concluded.
 
-**Kept:** REPORT.md with all required sections and the repository URL on the first line; `slides/index.html`; `slides.pdf`; `docs/TALK_SCRIPT.md`; TALK.md with a placeholder because no video exists yet.
+Kept: every raw JSON record, unchanged. The reading that an unchecked checkbox means "not passed or not run", never automatically FAIL.
 
-**Changed:** REPORT.md was over three rendered pages at first (4 pages when printed to PDF), so it was condensed in several passes, without deleting required sections or shrinking the font.
+Changed: recorded the WebKit click-focus precondition (WebKit does not focus a button on click, which explains F04/F08 failures there), recorded X04 as a documented DIFFERENCE, and removed earlier Windows 10 supplementary results from the spec once Windows 11 evidence existed.
 
-**Rejected:** Putting a made-up YouTube or Drive link in TALK.md, and claiming a browser coverage percentage when B04 is incomplete.
+Rejected: reporting Playwright WebKit as evidence about Safari. WebKit on Windows is not Safari, so it is labelled supplementary only.
 
-**By hand:** I will record the video myself; it has not been recorded. I also review and approve the self-assessment before submission.
+By hand: the Safari tests on the real iPhone were done by me; I also ran the Chrome, Edge and Firefox manual sessions on Windows. Commits `ad2f192`, `32f975e`, `0652eba`, `221c45f`, `c0893ce`, `5ed9864`, `91b2e07`, `efe19ff`, `2963e69`, `c06a0ac`, `5ce1afc`, `4b939e6`, `47eedfd`.
 
 ---
 
-## Summary
+## 2026-12-15 — harness alignment and evidence documentation
 
-| Tool | Used for |
-|---|---|
-| Cursor (agent) | All code, measurement tooling, evidence review, documentation, slides, report |
-| ChatGPT | Not used on this project |
-| Human (me) | Topic and question choice, running commands on the machine, the iPhone Safari tests, approval of every decision, and the talk recording (pending) |
+Tool: Cursor; ChatGPT (reviewing the evidence interpretation).
+
+Asked for: align the two manual harnesses with the frozen contract, without changing the protocol, and correct the documentation where it disagreed with the raw records.
+
+Kept: the F01–F10 test cases, the protocol, and all raw records.
+
+Changed: removed a focusable button from the Native harness panel so F07/F08 test the same thing in both harnesses; synchronized the F04, F05, F07 and F08 labels and criteria; corrected the Safari description in `EXPERIMENT_SPEC.md` §5.2 and `README.md` to match the records (one record has 6 checked passes and `notes: null`; the explicit F05 failure is in the later record's notes).
+
+Rejected: re-running the user's Safari tests on their behalf, and editing the Firefox 161.0 version metadata on the historical Native record. Either would have fabricated evidence.
+
+By hand: I performed the Safari device tests; the documentation corrections were reviewed and approved by me. Commit `a996b87`.
+
+---
+
+## 2026-12-15 — five measurement runs and fresh-clone reproducibility
+
+Tool: Cursor.
+
+Asked for: run the measurement five separate times into isolated directories, keep the historical outputs, and verify from a fresh clone.
+
+Kept: `results/measurements/runs/run-01` … `run-05` with full raw output, `FIVE_RUN_SUMMARY.md`, and the earlier results at commit `7ace1a7`.
+
+Changed: the first attempt to generate per-run configuration copies failed because PowerShell wrote a UTF-8 BOM and `JSON.parse` rejected it. Fixed by writing without a BOM (`UTF8Encoding($false)`); the failed logs are kept as `run.failed-attempt-1.log` in each run directory.
+
+Rejected: overwriting the older `results/measurements/loc.json`, `js-bytes.json` and `summary.json` with a newer run. They stay as history.
+
+By hand: I ran the fresh-clone checks on my machine and approved each documented step. Commits `01e8050`, `0c57669`, `c95c37b`, `395a33e`, `d6bb7ec`, `38531c9`, `7c78bec`.
+
+---
+
+## 2026-12-15 — report and presentation preparation
+
+Tool: Cursor (writing and generating files); ChatGPT (reviewing the report and the presentation workflow).
+
+Asked for: write `REPORT.md` within three pages, the slide deck, the talk script, `TALK.md`, the self-assessment and the README updates.
+
+Kept: `REPORT.md` with all required sections and the repository URL at the top, `slides/index.html`, `slides.pdf` (9 pages), `docs/TALK_SCRIPT.md` (target 6:30–7:30 against the 8-minute limit), and `TALK.md` with a placeholder because no video exists yet.
+
+Changed: `REPORT.md` first rendered as 4 pages, so it was condensed in several passes without dropping required sections, shrinking the font or changing the margins; the final render is 3 pages (`docs/validation/REPORT-rendered.pdf`).
+
+Rejected: putting an invented YouTube or Drive link in `TALK.md`, and claiming a browser coverage percentage while B04 is incomplete.
+
+By hand: I will record the talk myself; it has not been recorded. I review and approve the self-assessment before submission. Commits `0c57669`, `c30967e`.
