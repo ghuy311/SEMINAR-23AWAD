@@ -79,9 +79,9 @@ Frozen matrix (4 configurations). A configuration counts only if all F01–F10 p
 
 **Coverage = passing configurations / 4 × 100 % is not yet determinable.** B01–B03 pass for both implementations (3/4 if counted), but B04 is incomplete, so no final percentage is reported. This describes the selected matrix only, not global browser market share.
 
-Manual harness caveats: the checkbox interface records only PASS or "not passed or not run", so an unchecked box is not a FAIL. PASS/FAIL/NOT RUN distinctions for B04 come from the `notes` field. No manual record explicitly verified that the outside target's click still fires after an outside click (the F05 propagation criterion), so that part is not verified by manual evidence.
+Manual harness caveats: the checkbox interface records only PASS or "not passed or not run", so an unchecked box is not a FAIL; B04 distinctions come from `notes`. No manual record explicitly verified that the outside target's click still fires after an outside click (the F05 propagation criterion).
 
-**Supplementary automated evidence (separate from the matrix):** in Playwright's Chromium 159.0.8154.6 and Firefox 159.0, both implementations pass F01–F10. In WebKit 27.2 on Windows both fail F08 and Native B fails F04, because WebKit does not focus a button on click (Baseline 9/10, Native 8/10). Playwright's WebKit is not Safari, so it says nothing about Safari on iOS or macOS. Supplementary check X04 records a documented difference: after Escape with focus outside the popover, Baseline A always returns focus to the trigger, while Native B follows the HTML Standard, which restores focus only if it was inside the popover when it closed.
+**Supplementary automated evidence (separate from the matrix):** in Playwright's Chromium 159.0.8154.6 and Firefox 159.0, both implementations pass F01–F10. In WebKit 27.2 on Windows both fail F08 and Native B fails F04, because WebKit does not focus a button on click (Baseline 9/10, Native 8/10). Playwright's WebKit is not Safari, so it says nothing about Safari on iOS or macOS. Check X04 records a documented difference: after Escape with focus outside the popover, Baseline A always returns focus to the trigger, while Native B follows the HTML Standard, which restores focus only if it was inside the popover when it closed.
 
 ## 7. Findings and recommendation
 
