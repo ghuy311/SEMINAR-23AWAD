@@ -16,3 +16,11 @@ Each entry is a fresh `git clone` of this repository into a new temporary direct
 - Note: an unrelated npm warning about a `devdir` environment setting appears on this machine; it does not affect the measurement.
 
 The later commits that only change documentation do not change the measurement inputs (`src/`, `scripts/`, `package.json`), so the documented steps remain valid; the latest clone check is reported in the Phase 4 hand-off.
+
+## 2026-12-15, commit `395a33ee7f6b8cdd52ce3c40d032d22d3b4b8896` (final documentation state)
+
+- Same environment. Clone HEAD verified as the commit above, clean tree; `REPORT.md` and this file are present in the clone.
+- `npm install`: exit 0. `npm run measure`: exit 0.
+- Result: 30 / 775 / 360 (Baseline A) and 0 / 0 / 0 (Native B), reduction 100 % for all three metrics, identical to the five runs and to the earlier clone checks.
+
+Commits after this one that only touch documentation leave the measurement inputs unchanged; `git diff --stat <commit> HEAD -- src scripts package.json` is the check for that.
