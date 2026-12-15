@@ -159,10 +159,12 @@ Manual tests, exported with the harnesses (details and evidence paths in `EXPERI
 | --- | --------------------------------------------------- | -------------------------------------------------------- | ---------------------------------------------- |
 | B01 | Chrome 158.0.0.0, Windows 11                        | PASS, 10/10                                              | PASS, 10/10                                    |
 | B02 | Edge 158.0.0.0, Windows 11                          | PASS, 10/10                                              | PASS, 10/10                                    |
-| B03 | Firefox, Windows 11                                 | PASS, 10/10 (Firefox 161.0)                              | PASS, 10/10 (Firefox 162.0)                    |
-| B04 | Safari (UA token: Version/17.8), iOS 17.7.1, iPhone | INCOMPLETE: 6/10 passed; F05 FAIL; F04, F06, F08 NOT RUN | INCOMPLETE: 7/10 passed; F04, F06, F08 NOT RUN |
+| B03 | Firefox, Windows 11                                 | PASS, 10/10 (Firefox 161.0; canonical 162.0 rerun pending) | PASS, 10/10 (Firefox 162.0)                    |
+| B04 | Safari (UA token: Version/17.8), iOS 17.7.1, iPhone | INCOMPLETE: 6/10 checked PASS; F05 FAIL per later record notes; F04, F05, F06, F08 lack evidence | INCOMPLETE: 7/10 passed; F04, F06, F08 NOT RUN |
 
-Open items: the Firefox versions in B03 differ between the two implementations and must be aligned or explicitly documented. Both implementations have incomplete results on Safari iOS 17.7.1: Native B has one observed failure (F05) and three not-run cases (F04, F06, F08), while Baseline A has three not-run cases (F04, F06, F08). The selected-matrix coverage percentage will be reported only after every configuration has an unambiguous result. It applies only to the selected test matrix, not to global browser usage.
+Open items: Firefox 162.0 is the canonical B03 version; the Baseline A record on 162.0 stays valid and the Native B rerun on 162.0 with the aligned harness is pending. Both implementations have incomplete results on Safari iOS 17.7.1: Native B has F05 recorded as FAIL in its later record's notes, and F04, F05, F06, F08 lack evidence; Baseline A has F04, F06, F08 without evidence. The selected-matrix coverage percentage will be reported only after every configuration has an unambiguous result. It applies only to the selected test matrix, not to global browser usage.
+
+F05 limitation: the F05 checkbox only asks whether an outside click closes the panel. No historical manual record explicitly recorded whether the outside target's own click event still fired, so event propagation is not verified by manual evidence; it is covered only by the automated runner in `results/automated-tests/` (supplementary evidence).
 
 **Safari iOS 17.7.1 — Baseline A manual test record:**
 

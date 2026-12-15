@@ -600,7 +600,7 @@ The raw JSON export is retained without modification at:
 
 `results/browser-tests/firefox/windows-11/baseline-firefox-162-windows-11-2026-12-10T11-44-37-196Z.json`
 
-**Configuration comparison:** Both Baseline A and Native B passed all 10 functional test cases in Firefox on Windows 11. **Version note:** the frozen matrix (Section 5.1.1) lists Firefox 161.0 and the Native B run used 161.0, but the Baseline A run used Firefox 162.0. The two results are therefore not yet from an identical browser version. Until the team retests one implementation on the other's version or formally amends the matrix (with a change-log entry), report B03 as “both implementations passed 10/10 (Native on 161.0, Baseline on 162.0)”.
+**Configuration comparison:** Both Baseline A and Native B passed all 10 functional test cases in Firefox on Windows 11. **Version note:** the Baseline A run used Firefox 162.0 while the Native B run used 161.0, so the two results are not from an identical browser version. Firefox 162.0 is the canonical version for B03 (team decision, 2026-12-15): the Baseline A record stays valid, and the Native B rerun on 162.0 with the aligned harness is still pending. Until it is recorded, report B03 as “both implementations passed 10/10 (Native on 161.0, Baseline on 162.0)”.
 
 **B04 native test record:**
 
@@ -611,10 +611,10 @@ The raw JSON export is retained without modification at:
 - Feature detection: Supported
 - Total functional test cases: 10
 - Passed test cases: 6
-- Individual case entries not marked PASS: 5
-- Individually marked PASS in the checkbox data: 5
-- Additional PASS documented in NOTES: F03
-- Unresolved test cases: 4
+- Individual case entries not marked PASS: 4
+- Individually marked PASS in the checkbox data: 6 (F01, F02, F03, F07, F09, F10)
+- Notes field of this record: `null` (no additional PASS or FAIL is documented here)
+- Unresolved test cases: 4 (F04, F05, F06, F08)
 - Aggregate `passedCases` field: 6
 - Aggregate `allCasesPassed` field: false
 - Overall result: INCOMPLETE — 6/10 passed; 4 cases remain unresolved
@@ -662,26 +662,25 @@ The test interface only provides checkboxes for marking passed test cases. It do
 
 As a result, the exported JSON may contain a generic `not_passed_or_not_run` value for a case that was not marked through the checkbox interface, even when its actual outcome is documented in the NOTES field.
 
-For Safari iOS 17.7.1:
+For Safari iOS 17.7.1 (two Native B records, `15-49-35` and `16-16-55`; both have the same checkbox data):
 
-- F01, F02, F07, F09, and F10 are individually marked as `pass`.
-- F03 is documented as passed in NOTES: activating the trigger opens the popover, and activating it again closes the popover.
-- The aggregate `passedCases` value is 6, consistent with these six passed cases.
-- F04, F05, F06, and F08 remain unresolved.
+- F01, F02, F03, F07, F09, and F10 are individually marked as `pass` in the checkbox data of both records.
+- The `notes` field is `null` in the `15-49-35` record. The later `16-16-55` record's notes state that the popover opened on trigger activation, that clicking outside did not close it (F05: FAIL), and that F04, F06, and F08 were NOT RUN.
+- The aggregate `passedCases` value is 6, consistent with the six checked cases.
+- F04, F05, F06, and F08 remain unresolved (F05 only as recorded in the `16-16-55` notes).
 
 Therefore:
 
-- Count F03 as PASS based on its explicit observation documented in NOTES.
-- Do not classify F03 as a failed or untested case merely because its checkbox is not marked.
-- Do not classify the four unresolved cases as failures without additional evidence.
-- Preserve the original JSON export unchanged.
+- Count F03 as PASS based on its checked checkbox in the raw records.
+- Do not classify the four unresolved cases as failures without additional evidence; the checkbox data alone does not distinguish FAIL from NOT RUN.
+- Preserve the original JSON exports unchanged.
 - Rerun the four unresolved cases and save new results as separate evidence files.
 
-The raw JSON export is expected under:
+The raw JSON exports are retained unchanged under:
 
-`results/browser-tests/safari/ios-17-7-1-iphone/popover-safari-ios-17-7-1-iphone-2026-12-07T15-49-35-223Z.json`
+`results/browser-tests/safari/ios-17-7-1-iphone/` (`popover-…-2026-12-07T15-49-35-223Z.json`, `popover-…-2026-12-07T16-16-55-406Z.json`)
 
-Baseline A has not been tested in this configuration. This is Native B evidence only, not a completed comparison between the two implementations.
+Baseline A has since been tested once in this configuration (record `baseline-…-2026-12-10T13-15-58-861Z.json`), but the configuration remains incomplete for both implementations.
 
 **B04 Baseline A outcome interpretation:**
 
@@ -1237,6 +1236,7 @@ Any change to the protocol after approval must be recorded. State whether the ch
 | 2026-12-10 | Huy              | Replaced the manually written Baseline A records for B01–B03 (Section 5.2) with records taken from the raw JSON exports of the new Baseline harness (`tests/browser-compatibility/baseline.html`). Removed the earlier timestamp `2026-12-10T02:00:00Z` and the “Windows 11 22H2” label, which are not supported by a raw record. Updated Sections 3.1 (test pages), 4.2, 5.1.1, 5.2 and 12. Noted that the Baseline Firefox run used 162.0 while the frozen matrix and the Native run use 161.0. | Provide raw evidence for Baseline A in the frozen Windows 11 configurations and keep the documents consistent with the repository. | F01–F10 and the frozen matrix are unchanged. B03 needs either a retest on a matching Firefox version or a documented matrix amendment. Safari (B04, B05) remains outstanding.                                                                                                                                                               |
 | 2026-12-10 | Trí              | Updated Sections 3.1, 5.1.1, 5.2, 5.3 and 12 with the Baseline A Safari iOS 17.7.1 manual test result. Recorded seven passed cases (F01, F02, F03, F05, F07, F09, F10) and three not-run cases (F04, F06, F08) due to the absence of a physical keyboard. Updated the browser matrix and readiness status to reflect partial testing of both implementations on Safari iOS.                                                                                                                       | Preserve the new Baseline A raw JSON evidence and keep the protocol document consistent with the observed results.                 | F01–F10 definitions and the test procedure are unchanged. No previous result needs to be recollected solely because of this documentation update. Safari iOS remains incomplete; Safari macOS, Firefox version alignment, and reproducibility work remain outstanding.                                                                      |
 | 2026-12-10 | Trí              | Amended Section 5.1.1 by removing Safari on macOS from the selected browser matrix and renumbering the former B05 Safari iOS 17.7.1 configuration as B04. Updated Sections 5.2, 5.4, 12 and related references to reflect the four-configuration matrix.                                                                                                                                                                                                                                          | The team does not have access to macOS test hardware. The matrix was narrowed to configurations the team can practically test.     | The selected-matrix denominator changes from five to four configurations. This is a scope adjustment, not evidence about Safari on macOS compatibility. Existing raw test records remain unchanged. Recalculate coverage using the amended matrix and retain the Firefox version-mismatch qualification and incomplete Safari iOS outcomes. |
+| 2026-12-15 | Team             | Aligned the Native manual harness with the Baseline harness and the frozen contract (same trigger label, panel heading/text, F04/F07/F08 wording; removed the out-of-scope focusable panel button) and added the outside-click-still-fires criterion to F05 in both harnesses. Corrected Section 5.2 Safari Native facts against the raw JSON (6 checked passes; `notes` is `null` in the `15-49-35` record; F05 FAIL only in the `16-16-55` notes). Firefox 162.0 designated canonical for B03. | The two harnesses asked different questions for the same test IDs, and Section 5.2 misstated the raw record. | F01–F10 definitions, the browser matrix and X04 are unchanged. Historical records keep their contents; Native B03 must be rerun on 162.0, and B04 remains incomplete. |
 
 ---
 
