@@ -33,7 +33,7 @@ Deliverables:
 | --- | --- |
 | [`REPORT.md`](./REPORT.md) | The study, 3 rendered pages, starts with the repository URL |
 | [`slides/index.html`](./slides/index.html) / [`slides.pdf`](./slides.pdf) | The talk slides (source and 9-page export) |
-| [`TALK.md`](./TALK.md) | Talk metadata and the link to the recording; the link is a placeholder until the video is recorded |
+| [`TALK.md`](./TALK.md) | Talk metadata and the link to the recorded presentation |
 | [`docs/TALK_SCRIPT.md`](./docs/TALK_SCRIPT.md) | The timed recording script (target 6:30–7:30, limit 8:00) |
 | [`AI-LOG.md`](./AI-LOG.md) | Assistant-assisted work log |
 | [`SELF_ASSESSMENT_REPORT.md`](./SELF_ASSESSMENT_REPORT.md) | Self-assessed scores against the rubric |
@@ -45,7 +45,7 @@ Deliverables:
 SEMINAR-23AWAD/
 ├── README.md
 ├── REPORT.md
-├── TALK.md                       talk metadata and video link (placeholder until recorded)
+├── TALK.md                       talk metadata and video link
 ├── AI-LOG.md                     assistant-assisted work log
 ├── SELF_ASSESSMENT_REPORT.md     self-assessed rubric scores
 ├── EXPERIMENT_SPEC.md
@@ -251,7 +251,7 @@ Automated runs (Playwright's Chromium 159.0.8154.6, Firefox 159.0 and WebKit 27.
 - Browser coverage for the frozen matrix is not yet final: B04 is incomplete, so no coverage percentage is reported.
 - LOC and byte counts measure source-code volume, not maintainability or runtime performance.
 
-The findings and recommendation are in [`REPORT.md`](./REPORT.md). The talk slides are [`slides/index.html`](./slides/index.html) (exported as [`slides.pdf`](./slides.pdf)), the recording script is [`docs/TALK_SCRIPT.md`](./docs/TALK_SCRIPT.md), and [`TALK.md`](./TALK.md) holds the video link once the talk is recorded.
+The findings and recommendation are in [`REPORT.md`](./REPORT.md). The talk slides are [`slides/index.html`](./slides/index.html) (exported as [`slides.pdf`](./slides.pdf)), the recording script is [`docs/TALK_SCRIPT.md`](./docs/TALK_SCRIPT.md), and [`TALK.md`](./TALK.md) holds the video link.
 
 ## 11. References
 
