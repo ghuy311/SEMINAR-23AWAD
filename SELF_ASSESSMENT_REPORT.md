@@ -1,6 +1,8 @@
 # Self-assessment — AWAD Seminar (CSC13114, 23KTPM1)
 
-Submitted by: `<student ID>` — `<full name>` (solo submission; team membership to confirm)
+Submitted by:
+- 23127376 — Hồ Gia Huy
+- 23127503 — Trần Thanh Trí
 
 Total I claim: **85 / 100**
 
